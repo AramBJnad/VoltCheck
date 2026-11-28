@@ -1,4 +1,4 @@
-/* GridCheck: engineer UI. Plain JavaScript, no build step. */
+/* VoltCheck: engineer UI. Plain JavaScript, no build step. */
 "use strict";
 
 const $ = (s, r = document) => r.querySelector(s);

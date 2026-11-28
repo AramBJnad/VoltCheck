@@ -20,7 +20,7 @@ from .pipeline.ingest import IngestError, store_photo, store_transcript
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 STATIC = Path(__file__).parent / "static"
-app = FastAPI(title="GridCheck")
+app = FastAPI(title="VoltCheck")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 

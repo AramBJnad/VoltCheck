@@ -1,4 +1,4 @@
-# GridCheck
+# VoltCheck
 
 *The site visit copilot for Reonic installers.*
 
