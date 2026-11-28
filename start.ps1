@@ -1,10 +1,31 @@
 # VoltCheck: one-step start on Windows.
-# Creates the Python environment on first run, installs dependencies, checks .env, starts the server
-# and opens the app in your browser. Stop it with Ctrl+C.
+# Creates the Python environment on first run, installs dependencies, checks .env and ClickHouse,
+# starts the server and opens the app in your browser. Stop it with Ctrl+C.
 $ErrorActionPreference = "Stop"
 Set-Location -Path $PSScriptRoot
 
 function Write-Step($text) { Write-Host "==> $text" -ForegroundColor Cyan }
+
+function Read-DotEnv($path) {
+    $vars = @{}
+    foreach ($line in Get-Content $path) {
+        $trimmed = $line.Trim()
+        if (-not $trimmed -or $trimmed.StartsWith("#")) { continue }
+        if ($trimmed -match '^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$') {
+            $k = $Matches[1]
+            $v = $Matches[2].Trim()
+            if ($v -match '^"(.*)"(?:\s*#.*)?$') {
+                $v = $Matches[1]
+            } elseif ($v -match "^'(.*)'(?:\s*#.*)?$") {
+                $v = $Matches[1]
+            } else {
+                $v = ($v -replace '(^|\s+)#.*$', '').Trim()
+            }
+            $vars[$k] = $v
+        }
+    }
+    return $vars
+}
 
 # 1. Python
 $python = $null
@@ -38,11 +59,8 @@ if (-not (Test-Path ".env")) {
     Copy-Item ".env.example" ".env"
     Write-Step "Created .env from .env.example"
 }
-$envVars = @{}
-Get-Content ".env" | ForEach-Object {
-    if ($_ -match '^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$') { $envVars[$Matches[1]] = $Matches[2].Trim() }
-}
-$mock = ($envVars["GEMINI_MOCK"] -match '^(1|true|yes|on)$')
+$envVars = Read-DotEnv ".env"
+$mock = ($envVars["GEMINI_MOCK"] -match '^(?i)(1|true|yes|on)$')
 if (-not $envVars["GEMINI_API_KEY"] -and -not $mock) {
     Write-Host ""
     Write-Host "No GEMINI_API_KEY in .env." -ForegroundColor Yellow
@@ -58,7 +76,16 @@ if (-not $envVars["GEMINI_API_KEY"] -and -not $mock) {
     }
 }
 
-# 4. Start
+# 4. Verify ClickHouse connectivity & bootstrap schema
+$chUrl = if ($envVars["CLICKHOUSE_URL"]) { ($envVars["CLICKHOUSE_URL"] -split '#')[0].Trim() } else { "http://127.0.0.1:8123" }
+Write-Step "Checking ClickHouse at $chUrl"
+& $venvPy -c "from app import db; db.ping()"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Could not connect to ClickHouse at $chUrl. Verify CLICKHOUSE_URL, CLICKHOUSE_USER, CLICKHOUSE_PASSWORD, and CLICKHOUSE_DATABASE in .env." -ForegroundColor Red
+    exit 1
+}
+
+# 5. Start
 $hostName = if ($envVars["HOST"]) { $envVars["HOST"] } else { "127.0.0.1" }
 $port = if ($envVars["PORT"]) { $envVars["PORT"] } else { "8000" }
 $url = "http://$($hostName):$port"

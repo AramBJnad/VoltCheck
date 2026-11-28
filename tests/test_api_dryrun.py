@@ -105,3 +105,17 @@ def test_full_flow():
 
     exp = client.get(f"/api/visits/{vid}/export")
     assert exp.status_code == 200 and exp.json()["checklistType"] == "h360Offer"
+
+    # list_visits, unpin edit, request update, and ClickHouse cache read-after-write
+    listed = client.get("/api/visits").json()
+    assert any(item["id"] == vid and item["run"]["state"] == "done" for item in listed)
+    # engineer edit established before signing must still be pinned after unsign
+    assert v["edits"][radio["id"]]["locked"] is False
+    assert client.delete(f"/api/visits/{vid}/items/{radio['id']}").status_code == 200
+    assert radio["id"] not in client.get(f"/api/visits/{vid}").json()["edits"]
+
+    from app import db
+    db.cache_put("ch-test-key", {"v": 1}, stage="test", model="mock")
+    assert db.cache_get("ch-test-key") == {"v": 1}
+    db.cache_put("ch-test-key", {"v": 2}, stage="test", model="mock")
+    assert db.cache_get("ch-test-key") == {"v": 2}

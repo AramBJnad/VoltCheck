@@ -1,7 +1,7 @@
 # secrets
 .env
 
-# local runtime data (uploads, database)
+# local runtime data (uploads)
 data/
 
 # python

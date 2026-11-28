@@ -11,16 +11,27 @@ ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 
 
+def _clean(name: str, default: str = "") -> str:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    val = raw.split("#", 1)[0].strip()
+    return val if val != "" else default
+
+
 def _bool(name: str, default: bool) -> bool:
     raw = os.getenv(name)
     if raw is None or raw.strip() == "":
         return default
-    return raw.strip().lower() in {"1", "true", "yes", "on"}
+    return raw.split("#", 1)[0].strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _int(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
     try:
-        return int(os.getenv(name, "") or default)
+        return int(raw.split("#", 1)[0].strip() or default)
     except ValueError:
         return default
 
@@ -44,6 +55,11 @@ class Settings:
     port: int
     public_base_url: str
     data_dir: Path
+    clickhouse_url: str
+    clickhouse_user: str
+    clickhouse_password: str
+    clickhouse_database: str
+    clickhouse_table_prefix: str
 
     @property
     def gemini_ready(self) -> bool:
@@ -51,29 +67,34 @@ class Settings:
 
 
 def load() -> Settings:
-    data_dir = Path(os.getenv("DATA_DIR", "data"))
+    data_dir = Path(_clean("DATA_DIR", "data"))
     if not data_dir.is_absolute():
         data_dir = ROOT / data_dir
-    host = os.getenv("HOST", "127.0.0.1")
+    host = _clean("HOST", "127.0.0.1")
     port = _int("PORT", 8000)
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         mock=_bool("GEMINI_MOCK", False),
-        model_triage=os.getenv("MODEL_TRIAGE", "gemini-4-carbon"),
-        model_second_look=os.getenv("MODEL_SECOND_LOOK", "gemini-4-carbon"),
-        model_transcript=os.getenv("MODEL_TRANSCRIPT", "gemini-4-argon"),
-        model_fill=os.getenv("MODEL_FILL", "gemini-4-argon"),
-        model_compiler=os.getenv("MODEL_COMPILER", "gemini-4-carbon"),
-        model_requests=os.getenv("MODEL_REQUESTS", "gemini-3.5-flash-lite"),
-        model_fallback=os.getenv("MODEL_FALLBACK", "gemini-3.8-flash"),
-        model_enhancer=os.getenv("MODEL_ENHANCER", "gemini-3-pro-image"),
-        photo_enhancer=(os.getenv("PHOTO_ENHANCER", "gemini").strip().lower() or "gemini"),
+        model_triage=_clean("MODEL_TRIAGE", "gemini-4-carbon"),
+        model_second_look=_clean("MODEL_SECOND_LOOK", "gemini-4-carbon"),
+        model_transcript=_clean("MODEL_TRANSCRIPT", "gemini-4-argon"),
+        model_fill=_clean("MODEL_FILL", "gemini-4-argon"),
+        model_compiler=_clean("MODEL_COMPILER", "gemini-4-carbon"),
+        model_requests=_clean("MODEL_REQUESTS", "gemini-3.5-flash-lite"),
+        model_fallback=_clean("MODEL_FALLBACK", "gemini-3.8-flash"),
+        model_enhancer=_clean("MODEL_ENHANCER", "gemini-3-pro-image"),
+        photo_enhancer=(_clean("PHOTO_ENHANCER", "gemini").lower() or "gemini"),
         second_look=_bool("SECOND_LOOK", True),
         max_parallel=max(1, _int("MAX_PARALLEL_CALLS", 4)),
         host=host,
         port=port,
-        public_base_url=os.getenv("PUBLIC_BASE_URL", f"http://{host}:{port}").rstrip("/"),
+        public_base_url=_clean("PUBLIC_BASE_URL", f"http://{host}:{port}").rstrip("/"),
         data_dir=data_dir,
+        clickhouse_url=_clean("CLICKHOUSE_URL", "http://127.0.0.1:8123"),
+        clickhouse_user=_clean("CLICKHOUSE_USER", "default"),
+        clickhouse_password=os.getenv("CLICKHOUSE_PASSWORD", "").strip(),
+        clickhouse_database=_clean("CLICKHOUSE_DATABASE", "onevisit"),
+        clickhouse_table_prefix=_clean("CLICKHOUSE_TABLE_PREFIX", ""),
     )
 
 

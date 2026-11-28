@@ -9,22 +9,35 @@ Reonic track, Big Berlin Hack 2026. Upload a site visit's **meeting transcript**
 - risks (asbestos roof, old meter cabinet, …) are raised for the planner;
 - what's still missing can be requested from the homeowner through a portal link. Their answers flow back in automatically.
 
-Everything runs locally on your computer. The only outside service is the Gemini API.
+Uploaded photos and transcripts stay locally under `data/`, while visits, runs, edits, homeowner requests, and Gemini response caches are stored in **ClickHouse** (ClickHouse Cloud or a local ClickHouse container).
 
 ---
 
 ## Turn it on (Windows)
 
 1. Install **Python 3.11 or newer** from https://www.python.org/downloads/. Tick "Add python.exe to PATH" during setup.
-2. Get a **Gemini API key** at https://aistudio.google.com/apikey.
-3. In this folder, **double-click `start.bat`**, or in PowerShell run:
+2. Configure **ClickHouse** (choose one):
+   - **ClickHouse Cloud (recommended):** create a service in ClickHouse Cloud and put its HTTPS endpoint and credentials into `.env`:
+     ```env
+     CLICKHOUSE_URL=https://<host>:8443
+     CLICKHOUSE_USER=default
+     CLICKHOUSE_PASSWORD=<your-password>
+     CLICKHOUSE_DATABASE=onevisit
+     ```
+   - **Local Docker (optional):** run a local ClickHouse server on the default `http://127.0.0.1:8123`:
+     ```powershell
+     docker run -d --name voltcheck-clickhouse -p 8123:8123 -p 9000:9000 --ulimit nofile=262144:262144 clickhouse/clickhouse-server
+     ```
+3. Get a **Gemini API key** at https://aistudio.google.com/apikey.
+4. In this folder, **double-click `start.bat`**, or in PowerShell run:
    ```powershell
    .\start.ps1
    ```
 
 On the first run the script:
 - creates a Python environment in `.venv` and installs the dependencies (about a minute);
-- creates `.env` from `.env.example` and asks for your Gemini API key. Paste it, or just press Enter to start a **dry run** without Gemini;
+- creates `.env` from `.env.example` if missing and asks for your Gemini API key (or press Enter to start a **dry run** without Gemini);
+- verifies connectivity to `CLICKHOUSE_URL` and bootstraps the `onevisit` database and tables automatically;
 - starts the server and opens **http://127.0.0.1:8000** in your browser.
 
 Stop the server with **Ctrl+C** in the window. Later starts skip the setup and take a few seconds.
@@ -36,7 +49,7 @@ python -m venv .venv
 copy .env.example .env
 .\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-On macOS or Linux, use `.venv/bin/python` and `cp` instead. Put your key into `.env` before starting.
+On macOS or Linux, use `.venv/bin/python` and `cp` instead. Put your ClickHouse credentials and Gemini API key into `.env` before starting.
 
 ---
 
@@ -66,7 +79,7 @@ On macOS or Linux, use `.venv/bin/python` and `cp` instead. Put your key into `.
    - Their uploads and answers start a new run automatically. A request closes itself once its item is filled.
 6. **Export JSON** downloads the filled checklist. It's keyed by the template's own item and part ids.
 
-You can add more photos or transcripts to a visit at any time ("Add photos" / "Add transcript"). Only the new material is sent to Gemini; everything else comes from the cache.
+You can add more photos or transcripts to a visit at any time ("Add photos" / "Add transcript"). Only the new material is sent to Gemini; everything else comes from the ClickHouse cache.
 
 ---
 
@@ -87,9 +100,14 @@ You can add more photos or transcripts to a visit at any time ("Add photos" / "A
 | `MODEL_FALLBACK` | `gemini-3.8-flash` | Used automatically when a model above fails |
 | `SECOND_LOOK` | `true` | Turn the second look off to save cost |
 | `MAX_PARALLEL_CALLS` | `4` | Gemini calls at the same time |
+| `CLICKHOUSE_URL` | `http://127.0.0.1:8123` | ClickHouse HTTP/HTTPS endpoint (e.g. `https://<host>:8443` for ClickHouse Cloud) |
+| `CLICKHOUSE_USER` | `default` | ClickHouse username |
+| `CLICKHOUSE_PASSWORD` | `""` | ClickHouse password |
+| `CLICKHOUSE_DATABASE` | `onevisit` | ClickHouse database (created automatically on startup if missing) |
+| `CLICKHOUSE_TABLE_PREFIX` | `""` | Optional prefix prepended to all 7 table names (used by tests for isolation) |
 | `HOST` / `PORT` | `127.0.0.1` / `8000` | Where the server listens |
 | `PUBLIC_BASE_URL` | `http://127.0.0.1:8000` | Base of the homeowner portal link |
-| `DATA_DIR` | `data` | Database and uploads |
+| `DATA_DIR` | `data` | Local folder for uploaded photos and transcripts |
 
 The model IDs were taken from Google's Gemini models page on 2026-11-28. If Google renames one, change it here.
 
@@ -119,12 +137,12 @@ The full design is in [ARCHITECTURE.md](ARCHITECTURE.md). In short: separate ste
 ```
 app/
   main.py                FastAPI: engineer API, homeowner portal API, static UI
-  config.py, db.py       settings from .env, SQLite storage
+  config.py, db.py       settings from .env, ClickHouse storage
   checklist/             contract (model.py), compiler, status engine
   pipeline/              S0–S8 and the run orchestrator (run.py)
   gemini/client.py       structured JSON calls, cache, retries, fallback, dry run
   static/                engineer UI (index.html, app.js, styles.css) and portal.html
-tests/                   unit tests and a dry-run end-to-end API test
+tests/                   unit tests and a dry-run end-to-end API test against ClickHouse
 start.ps1 / start.bat    one-step start
 checklist.types.ts, checklist.example.en.json, transcript-*.json, CONTEXT.md   challenge material
 site/                    static "Checklist Anatomy" explainer (python site/build.py)
@@ -135,11 +153,11 @@ site/                    static "Checklist Anatomy" explainer (python site/build
 ```powershell
 .\.venv\Scripts\python -m pytest -q
 ```
-The tests run without Gemini (dry run, throwaway data folder). They cover:
+The tests load `.env` for ClickHouse credentials, run without Gemini (`GEMINI_MOCK=true`, throwaway `DATA_DIR`), isolate tables with a random `CLICKHOUSE_TABLE_PREFIX`, and drop all temporary test tables automatically on teardown. They cover:
 - the template contract, including its enums being checked against `checklist.types.ts`;
 - conditions, completion and signature locks;
 - the fusion rules;
-- a full API flow: create visit → run → edit → sign/lock → homeowner portal answer and photo → re-run → export.
+- a full API flow against ClickHouse: create visit → run → edit → sign/lock → homeowner portal answer and photo → re-run → export.
 
 ---
 
@@ -156,8 +174,8 @@ The tests run without Gemini (dry run, throwaway data folder). They cover:
 
 ## Data and privacy
 
-- Uploads and results stay in `data/`, which git ignores.
+- Uploaded photos and transcripts stay in `data/`, which git ignores; structured visit state, checklist runs, and model caches are stored in your configured ClickHouse database.
 - Photo location data (EXIF) is stripped on upload.
 - Bank details (the power of attorney) are never requested and never sent to a model.
 - Gemini receives the transcript text and the photos. Use a paid Gemini API key for real customer data, and check Google's data-use terms first.
-- `.env` holds your key and is never committed.
+- `.env` holds your Gemini API key and ClickHouse credentials and is never committed.
