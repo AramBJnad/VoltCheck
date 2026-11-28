@@ -131,12 +131,16 @@ def derive_part_status(ref, res: dict) -> None:
                 ss[s["id"]] = "filled"
             elif st == "not_applicable" or prev.get(s["id"]) == "not_applicable":
                 ss[s["id"]] = "not_applicable"
+            elif st == "needs_human" or prev.get(s["id"]) == "needs_human":
+                ss[s["id"]] = "needs_human"   # e.g. power of attorney: a person must attach it
             else:
                 ss[s["id"]] = "missing"
         res["slotStatus"] = ss
         vals = list(ss.values())
         if vals and all(v == "not_applicable" for v in vals):
             res["status"] = "not_applicable"
+        elif "needs_human" in vals and "filled" not in vals:
+            res["status"] = "needs_human"
         elif any(v == "missing" for s, v in zip(ref.slots, vals) if s.get("required")):
             res["status"] = "missing" if not any(v == "filled" for v in vals) else "filled"
             if res["status"] == "filled":

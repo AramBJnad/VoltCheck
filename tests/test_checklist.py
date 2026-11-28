@@ -100,6 +100,20 @@ def test_checkbox_parts_and_not_applicable():
     assert ps[tank] == "filled" and ps[cb.options[1]["id"]] == "not_applicable"
 
 
+def test_empty_image_slot_keeps_needs_human():
+    # power of attorney: the fill step says "needs you"; the status step must not turn it into "missing"
+    cl, _ = parse_checklist(RAW)
+    comp = compile_checklist(cl, RAW)
+    poa = next(r for r in comp.fillable if r.title == "Photo or file of the power of attorney")
+    pipeline = {poa.item_id: {"itemId": poa.item_id, "itemType": "Image", "status": "needs_human",
+                              "value": {"slots": {s["id"]: [] for s in poa.slots}}, "note": "attach it yourself"}}
+    out = evaluate(cl, comp, pipeline, {}, {})
+    res = out["items"][poa.item_id]
+    assert res["status"] == "needs_human"
+    assert set(res["slotStatus"].values()) == {"needs_human"}
+    assert res["note"] == "attach it yourself"
+
+
 def test_engineer_edit_is_pinned_and_signature_counts():
     cl, _ = parse_checklist(RAW)
     comp = compile_checklist(cl, RAW)
