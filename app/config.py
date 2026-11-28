@@ -36,6 +36,8 @@ class Settings:
     model_compiler: str
     model_requests: str
     model_fallback: str
+    model_enhancer: str
+    photo_enhancer: str
     second_look: bool
     max_parallel: int
     host: str
@@ -57,13 +59,15 @@ def load() -> Settings:
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         mock=_bool("GEMINI_MOCK", False),
-        model_triage=os.getenv("MODEL_TRIAGE", "gemini-4-hydrogen"),
-        model_second_look=os.getenv("MODEL_SECOND_LOOK", "gemini-4-argon"),
+        model_triage=os.getenv("MODEL_TRIAGE", "gemini-4-carbon"),
+        model_second_look=os.getenv("MODEL_SECOND_LOOK", "gemini-4-carbon"),
         model_transcript=os.getenv("MODEL_TRANSCRIPT", "gemini-4-argon"),
         model_fill=os.getenv("MODEL_FILL", "gemini-4-argon"),
         model_compiler=os.getenv("MODEL_COMPILER", "gemini-4-carbon"),
         model_requests=os.getenv("MODEL_REQUESTS", "gemini-3.5-flash-lite"),
         model_fallback=os.getenv("MODEL_FALLBACK", "gemini-3.8-flash"),
+        model_enhancer=os.getenv("MODEL_ENHANCER", "gemini-3-pro-image"),
+        photo_enhancer=(os.getenv("PHOTO_ENHANCER", "gemini").strip().lower() or "gemini"),
         second_look=_bool("SECOND_LOOK", True),
         max_parallel=max(1, _int("MAX_PARALLEL_CALLS", 4)),
         host=host,

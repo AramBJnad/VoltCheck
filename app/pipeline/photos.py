@@ -11,7 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 from ..config import settings
 from ..gemini.client import generate_json
-from .ingest import model_image
+from . import enhance
+from .ingest import full_image, model_image
 
 ASSIGN_MIN = 0.6     # a photo goes into a slot only with at least this confidence ...
 ASSIGN_DELTA = 0.2   # ... and only if it is within this distance of the photo's best slot
@@ -152,15 +153,36 @@ def triage_one(upload: dict, slots: list[dict], facts: list[dict]) -> dict:
                         mock=lambda: _mock(upload["filename"], slots, hint_part), validate=validate)
     best = max([c["confidence"] for c in res["slotCandidates"] if c["partId"] != "none"] or [0])
     if settings.second_look and not settings.mock and (res["category"] in CRITICAL or best < 0.7):
-        try:
-            res2 = generate_json("s2_second_look", settings.model_second_look, SYSTEM, pr, sch, images=image, validate=validate)
+        try:  # full resolution, so small print (meter numbers, nameplates, fuse labels) stays readable
+            res2 = generate_json("s2_second_look", settings.model_second_look, SYSTEM, pr, sch,
+                                 images=[(full_image(upload), "image/jpeg")], validate=validate)
             res2["secondLook"] = True
             res = res2
         except Exception:
             res["secondLookFailed"] = True
+    if res["quality"].get("blurry") and settings.photo_enhancer != "off" and not settings.mock:
+        res = _read_enhanced(upload, res, sch, pr, validate)
     if hint_part and not any(c["partId"] == hint_part for c in res["slotCandidates"]):
         res["slotCandidates"].append({"partId": hint_part, "confidence": 0.6, "fromRequest": True})
     return res
+
+
+def _read_enhanced(upload: dict, res: dict, sch: dict, pr: str, validate) -> dict:
+    """Blurry photo: enhance a copy and read it again. The original stays flagged as blurry."""
+    try:
+        data, method = enhance.enhance(upload)
+        note = ("\n\nThis is a digitally enhanced copy of a blurry photo" +
+                (" made by an AI image model: only report text and numbers you can read with certainty." if method.startswith("gemini") else "."))
+        res2 = generate_json("s2_enhanced", settings.model_second_look, SYSTEM, pr + note, sch,
+                             images=[(data, "image/jpeg")], validate=validate)
+    except Exception as exc:
+        res["enhanceFailed"] = str(exc)[:200]
+        return res
+    res2["quality"] = res["quality"]                      # the original photo is what was taken: still blurry
+    res2["enhanced"] = {"method": method, "ai": method.startswith("gemini")}
+    res2["secondLook"] = res.get("secondLook", False)
+    res2["originalCaption"] = res.get("caption", "")
+    return res2
 
 
 def triage_all(photo_uploads: list[dict], slots: list[dict], facts: list[dict], on_progress=None) -> dict:

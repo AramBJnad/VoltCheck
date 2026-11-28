@@ -136,6 +136,7 @@ def _run(visit_id: str) -> None:
         }
         meta = {"mock": settings.mock, "seconds": round(time.time() - t0, 1), "errors": errors,
                 "models": {"triage": settings.model_triage, "secondLook": settings.model_second_look if settings.second_look else None,
+                           "enhancer": (settings.model_enhancer if settings.photo_enhancer == "gemini" else settings.photo_enhancer),
                            "transcript": settings.model_transcript, "fill": settings.model_fill,
                            "compiler": settings.model_compiler, "requests": settings.model_requests}}
         stage("Checking status and flags", 0.92)

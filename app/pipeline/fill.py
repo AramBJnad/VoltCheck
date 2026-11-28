@@ -86,7 +86,10 @@ def build_evidence(analyses: list[dict], photo_uploads: list[dict], triage: dict
             "line": f"photo '{u['filename']}' ({u['kind'].replace('_', ' ')}): {t.get('category')} - {t.get('caption', '')}"
                     f" | readings: {t.get('readings') or '-'} | quality issues: {', '.join(qbad) or 'none'}"
                     f" | risks: {', '.join(t.get('riskCues', [])) or 'none'}"
-                    f" | in slots: {', '.join(slot_title.get(p, p) for p in assigned_to.get(u['id'], [])) or 'none'}"}
+                    + (" | read from an AI-enhanced copy of a blurry photo: treat readings as unverified"
+                       if (t.get("enhanced") or {}).get("ai") else
+                       (" | read from a sharpened copy of a blurry photo" if t.get("enhanced") else ""))
+                    + f" | in slots: {', '.join(slot_title.get(p, p) for p in assigned_to.get(u['id'], [])) or 'none'}"}
         for j, o in enumerate(t.get("observations", []), 1):
             reg[f"P{i}.{j}"] = {"evidence": {**ev, "observation": f"{o['factKey']}: {o['value']}"}, "basis": "photo",
                                 "factKey": o["factKey"], "value": o["value"], "time": None, "source": u["id"],

@@ -103,6 +103,11 @@ def load_transcript(upload: dict) -> dict:
     return json.loads(Path(upload["path"]).read_text(encoding="utf-8"))
 
 
+def full_image(upload: dict) -> bytes:
+    """The stored copy (up to STORE_MAX_PX, EXIF removed), for full-resolution reads."""
+    return Path(upload["path"]).read_bytes()
+
+
 def model_image(upload: dict) -> bytes:
     p = Path(upload["path"])
     return p.with_name(p.stem + ".model.jpg").read_bytes()

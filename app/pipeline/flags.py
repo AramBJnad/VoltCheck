@@ -54,6 +54,15 @@ def build(photo_uploads: list[dict], triage: dict, analyses: list[dict], items: 
         t = triage.get(u["id"]) or {}
         q = t.get("quality") or {}
         bad = [k for k in ("blurry", "reflection", "tooDark", "obstruction") if q.get(k)]
+        enh = t.get("enhanced") or {}
+        if q.get("blurry"):
+            how = ("an AI-enhanced copy (check numbers against the original)" if enh.get("ai") else
+                   "a sharpened copy" if enh else "the blurry original (enhancement failed or is off)")
+            flags.append({"id": f"blurry_{u['id']}", "level": "medium" if u["id"] in used else "low",
+                          "text": f"Blurry photo '{u['filename']}': read from {how}. Retake it if the details matter.",
+                          "cues": ["blurry"], "itemIds": [], "evidence": [{"type": "photo", "photoId": u["id"],
+                                                                         "file": u["filename"], "observation": q.get("notes", "")}]})
+            bad = [b for b in bad if b != "blurry"]
         if bad and u["id"] in used:
             flags.append({"id": f"quality_{u['id']}", "level": "low",
                           "text": f"Photo '{u['filename']}' has quality issues ({', '.join(bad)}). Consider retaking it.",
