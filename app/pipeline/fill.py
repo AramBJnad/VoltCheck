@@ -1,0 +1,325 @@
+"""S4 + S5: fuse evidence and fill items, one Gemini call per segment.
+
+The model maps evidence onto each item's own options (part ids are an enum, so it cannot invent one) and
+lists every candidate answer with its evidence ids and basis. Code then decides:
+- candidates without valid evidence are dropped (no value without evidence)
+- one candidate value -> filled
+- several -> fusion rules (ARCHITECTURE.md S4): document/measurement beat estimates, a later statement of
+  the same weight beats an earlier one, a photo vs a spoken claim stays a conflict for the engineer.
+"""
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from typing import Optional
+
+from ..checklist.compile import Compiled, ItemRef
+from ..checklist.engine import blank_result
+from ..config import settings
+from ..gemini.client import generate_json
+
+VERDICTS = ["answer", "no_info", "not_applicable", "needs_human"]
+BASIS = ["engineer_note", "document", "measurement", "photo", "homeowner_answer", "observation",
+         "statement", "self_correction", "estimate"]
+RANK = {"engineer_note": 6, "document": 5, "measurement": 4, "photo": 4, "homeowner_answer": 3, "observation": 3,
+        "statement": 2, "self_correction": 2, "estimate": 1}
+CONF = {6: 0.97, 5: 0.93, 4: 0.88, 3: 0.8, 2: 0.7, 1: 0.55}
+
+SYSTEM = (
+    "You fill an installer's site-visit checklist from evidence collected during the visit. "
+    "Use only the evidence given. Never guess. Return JSON only."
+)
+
+RULES = """Rules:
+- For each item give a verdict: answer (evidence answers it), no_info (nothing in the evidence),
+  not_applicable (evidence shows the item does not apply, e.g. no solar thermal system so no photo of it, or the
+  product line is deferred/not wanted), needs_human (discussed but undecided, or no option fits the facts).
+- answer: list candidates. Each candidate is one possible answer with the evidence ids that support it and its basis.
+  If sources disagree, give one candidate per distinct answer; do not pick a winner yourself.
+  Radio: exactly one partId per candidate. Checkbox: all partIds that apply. Freetext: a short plain answer in text.
+  Image items: only decide not_applicable / no_info / answer; photos are assigned separately.
+- Choose options only by their partId. If the facts fit no option, use needs_human and say why in reason.
+- basis: document (read from a document or plate), measurement, photo, homeowner_answer (typed into the portal),
+  observation (consultant describes what they see), statement, self_correction, estimate, engineer_note.
+- not_applicable and needs_human must cite evidenceIds and give a short reason.
+- Never use bank details. Never fill signatures."""
+
+
+def _fmt(t: float) -> str:
+    return f"{int(t // 60)}:{int(t % 60):02d}"
+
+
+def build_evidence(analyses: list[dict], photo_uploads: list[dict], triage: dict, assignment: dict,
+                   compiled: Compiled, notes: str) -> dict:
+    """Registry {evidenceId: {evidence, basis, factKey, value, time, line}}. `line` is what the model sees."""
+    reg: dict = {}
+    slot_title = {s["id"]: f"{s['item_title']} > {s['title']}" for s in compiled.slots}
+    assigned_to: dict[str, list[str]] = {}
+    for pid, uids in assignment.items():
+        for u in uids:
+            assigned_to.setdefault(u, []).append(pid)
+    n = 0
+    for a in analyses:
+        for f in a["facts"]:
+            n += 1
+            e = f["evidence"]
+            basis = "homeowner_answer" if f["kind"] == "homeowner_answer" else f["kind"]
+            reg[f"F{n}"] = {"evidence": e, "basis": basis, "factKey": f["factKey"], "value": f["value"],
+                            "time": e["timeSeconds"], "source": a["uploadId"],
+                            "line": f"{_fmt(e['timeSeconds'])} {e['role']} ({f['kind']}) [{f['factKey']}{'/' + f['topic'] if f['factKey'] == 'other' and f['topic'] else ''}] "
+                                    f"value: {f['value']} | quote: \"{e['quote']}\""}
+        for k, sc in enumerate(a["scope"], 1):
+            e = sc["evidence"]
+            reg[f"S{len(reg) + 1}"] = {"evidence": e, "basis": "statement", "factKey": f"scope_{sc['product']}",
+                                       "value": sc["status"], "time": e["timeSeconds"], "source": a["uploadId"],
+                                       "line": f"scope: {sc['product']} is {sc['status']} | quote: \"{e['quote']}\""}
+    for i, u in enumerate(photo_uploads, 1):
+        t = triage.get(u["id"]) or {}
+        if t.get("error"):
+            continue
+        q = t.get("quality", {})
+        qbad = [k for k in ("blurry", "reflection", "tooDark", "obstruction") if q.get(k)]
+        ev = {"type": "photo", "photoId": u["id"], "file": u["filename"], "observation": t.get("caption", "")}
+        reg[f"P{i}"] = {
+            "evidence": ev, "basis": "photo", "factKey": f"photo_{t.get('category', 'other')}", "value": t.get("caption", ""),
+            "time": None, "source": u["id"],
+            "line": f"photo '{u['filename']}' ({u['kind'].replace('_', ' ')}): {t.get('category')} - {t.get('caption', '')}"
+                    f" | readings: {t.get('readings') or '-'} | quality issues: {', '.join(qbad) or 'none'}"
+                    f" | risks: {', '.join(t.get('riskCues', [])) or 'none'}"
+                    f" | in slots: {', '.join(slot_title.get(p, p) for p in assigned_to.get(u['id'], [])) or 'none'}"}
+        for j, o in enumerate(t.get("observations", []), 1):
+            reg[f"P{i}.{j}"] = {"evidence": {**ev, "observation": f"{o['factKey']}: {o['value']}"}, "basis": "photo",
+                                "factKey": o["factKey"], "value": o["value"], "time": None, "source": u["id"],
+                                "line": f"photo '{u['filename']}' shows [{o['factKey']}] {o['value']} (confidence {o['confidence']:.2f})"}
+    if notes.strip():
+        reg["N1"] = {"evidence": {"type": "engineer", "userName": "", "at": "", "note": notes.strip()},
+                     "basis": "engineer_note", "factKey": "other", "value": notes.strip(), "time": None, "source": "form",
+                     "line": f"engineer note: {notes.strip()}"}
+    return reg
+
+
+def _item_line(ref: ItemRef, canon: dict, assignment: dict, photo_index: dict) -> str:
+    c = canon.get(ref.item_id, {})
+    req = "required" if ref.required else ("optional" if ref.required is False else "")
+    base = f"- itemId={ref.item_id} | {ref.item_type} {req} | factKey={c.get('factKey', '')} | {ref.title}"
+    if ref.description:
+        base += f" | note: {ref.description}"
+    if ref.item_type in ("Radio", "Checkbox"):
+        base += " | options: " + "; ".join(f"[{o['id']}] {o['text']}" for o in ref.options)
+    if ref.item_type == "Freetext" and ref.is_single_line:
+        base += " | single line answer"
+    if ref.item_type == "Image":
+        parts = []
+        for s in ref.slots:
+            got = [photo_index.get(u, u) for u in assignment.get(s["id"], [])]
+            parts.append(f"{s['title']} (assigned: {', '.join(got) or 'none'})")
+        base += " | slots: " + "; ".join(parts)
+    return base
+
+
+def _resolve(ref: ItemRef, cands: list[dict], reg: dict) -> dict:
+    """Code decision over the model's candidates."""
+    groups: dict[str, dict] = {}
+    for c in cands:
+        if ref.item_type == "Freetext":
+            key = "text"
+            val = {"text": c["text"].strip()}
+        elif ref.item_type == "Radio":
+            key = c["partIds"][0]
+            val = {"partId": c["partIds"][0]}
+        else:
+            key = ",".join(sorted(c["partIds"]))
+            val = {"partIds": sorted(c["partIds"])}
+        evs = c["evidenceIds"]
+        rank = max(RANK.get(reg[e]["basis"], 2) for e in evs)  # the evidence's own kind, not the model's label
+        times = [reg[e]["time"] for e in evs if reg[e]["time"] is not None]
+        g = groups.setdefault(key, {"value": val, "evidenceIds": [], "rank": 0, "time": -1.0, "photo": False,
+                                    "spoken": False, "basis": set()})
+        g["evidenceIds"] += [e for e in evs if e not in g["evidenceIds"]]
+        g["rank"] = max(g["rank"], rank)
+        g["time"] = max([g["time"]] + times)
+        g["photo"] |= any(reg[e]["basis"] == "photo" for e in evs)
+        g["spoken"] |= any(reg[e]["evidence"]["type"] == "transcript" for e in evs)
+        g["basis"] |= {reg[e]["basis"] for e in evs}
+        if ref.item_type == "Freetext" and len(c["text"]) > len(g["value"]["text"]):
+            g["value"] = val
+
+    ordered = sorted(groups.values(), key=lambda g: (g["rank"], g["time"], len(g["evidenceIds"])), reverse=True)
+    top = ordered[0]
+    status, note = "filled", ""
+    alternatives = ordered[1:]
+    if ref.item_type == "Checkbox" and alternatives:
+        # A subset is not a contradiction: keep the most complete answer.
+        sets = [set(g["value"]["partIds"]) for g in ordered]
+        union = set().union(*sets)
+        if any(s == union for s in sets):
+            top = next(g for g in ordered if set(g["value"]["partIds"]) == union)
+            alternatives = [g for g in ordered if g is not top and not set(g["value"]["partIds"]) <= union]
+    if alternatives:
+        second = alternatives[0]
+        photo_vs_spoken = (top["photo"] and second["spoken"] and not second["photo"]) or \
+                          (second["photo"] and top["spoken"] and not top["photo"])
+        if photo_vs_spoken:
+            status, note = "conflict", "Photo and conversation disagree."
+        elif top["rank"] - second["rank"] >= 2:
+            note = f"Resolved: {'/'.join(sorted(top['basis']))} outweighs {'/'.join(sorted(second['basis']))}."
+        elif top["rank"] == second["rank"] and top["time"] > second["time"] >= 0 and not top["photo"] and not second["photo"]:
+            note = "Resolved: the later statement replaces the earlier one."
+        else:
+            status, note = "conflict", "Sources disagree."
+    agree = len(top["evidenceIds"])
+    conf = min(0.98, CONF.get(top["rank"], 0.6) + 0.03 * (agree - 1))
+    if status == "conflict":
+        conf = min(conf, 0.5)
+    res = blank_result(ref)
+    res.update({
+        "value": top["value"], "status": status, "confidence": round(conf, 2),
+        "evidence": [reg[e]["evidence"] for e in top["evidenceIds"]],
+        "alternatives": [{"value": g["value"], "evidence": [reg[e]["evidence"] for e in g["evidenceIds"]]} for g in alternatives],
+        "note": note,
+    })
+    return res
+
+
+def fill_segment(refs: list[ItemRef], canon: dict, reg: dict, assignment: dict, photo_index: dict,
+                 photo_ev: dict, context: str) -> dict:
+    fill_refs = [r for r in refs if r.item_type in ("Radio", "Checkbox", "Freetext", "Image")]
+    if not fill_refs:
+        return {}
+    ids = [r.item_id for r in fill_refs]
+    part_ids = sorted({o["id"] for r in fill_refs for o in r.options}) or ["none"]
+    lines = "\n".join(_item_line(r, canon, assignment, photo_index) for r in fill_refs)
+    evidence = "\n".join(f"[{k}] {v['line']}" for k, v in reg.items())
+    prompt = f"""{context}
+Segment: {fill_refs[0].block_name} > {fill_refs[0].segment_name}
+
+Items:
+{lines}
+
+Evidence:
+{evidence or '(none)'}
+
+{RULES}"""
+    schema = {"type": "object", "properties": {"items": {"type": "array", "items": {"type": "object", "properties": {
+        "itemId": {"type": "string", "enum": ids},
+        "verdict": {"type": "string", "enum": VERDICTS},
+        "reason": {"type": "string"},
+        "evidenceIds": {"type": "array", "items": {"type": "string"}},
+        "candidates": {"type": "array", "items": {"type": "object", "properties": {
+            "partIds": {"type": "array", "items": {"type": "string", "enum": part_ids}},
+            "text": {"type": "string"},
+            "evidenceIds": {"type": "array", "items": {"type": "string"}},
+            "basis": {"type": "string", "enum": BASIS}}, "required": ["partIds", "text", "evidenceIds", "basis"]}},
+    }, "required": ["itemId", "verdict", "reason", "evidenceIds", "candidates"]}}}, "required": ["items"]}
+
+    def mock():
+        return {"items": [{"itemId": i, "verdict": "no_info", "reason": "dry run", "evidenceIds": [], "candidates": []} for i in ids]}
+
+    res = generate_json("s5_fill", settings.model_fill, SYSTEM, prompt, schema, mock=mock)
+    by_id = {row.get("itemId"): row for row in res.get("items", []) if row.get("itemId") in ids}
+    out = {}
+    for ref in fill_refs:
+        row = by_id.get(ref.item_id) or {"verdict": "no_info", "candidates": [], "evidenceIds": [], "reason": ""}
+        opt_ids = {o["id"] for o in ref.options}
+        valid_ev = lambda lst: [e for e in (lst or []) if e in reg]  # noqa: E731
+        verdict = row.get("verdict") if row.get("verdict") in VERDICTS else "no_info"
+        reason = (row.get("reason") or "").strip()
+        res_item = blank_result(ref)
+
+        if ref.item_type == "Image":
+            slots = {s["id"]: list(assignment.get(s["id"], [])) for s in ref.slots}
+            res_item["value"] = {"slots": slots}
+            res_item["evidence"] = [photo_ev[u] for uids in slots.values() for u in uids if u in photo_ev]
+            if any(slots.values()):
+                res_item["status"] = "filled"
+                res_item["confidence"] = 0.85
+            elif verdict == "not_applicable" and valid_ev(row.get("evidenceIds")):
+                res_item["status"] = "not_applicable"
+                res_item["evidence"] = [reg[e]["evidence"] for e in valid_ev(row.get("evidenceIds"))]
+                res_item["note"] = reason
+                res_item["slotStatus"] = {s["id"]: "not_applicable" for s in ref.slots}
+            else:
+                res_item["status"] = "missing"
+                res_item["note"] = "No matching photo yet."
+            out[ref.item_id] = res_item
+            continue
+
+        cands = []
+        for c in row.get("candidates", []):
+            evs = valid_ev(c.get("evidenceIds"))
+            if not evs:
+                continue
+            pids = [p for p in (c.get("partIds") or []) if p in opt_ids]
+            if ref.item_type == "Radio":
+                if len(pids) != 1:
+                    continue
+            elif ref.item_type == "Checkbox":
+                if not pids and not (c.get("text") or "").strip():
+                    continue
+            elif ref.item_type == "Freetext":
+                if not (c.get("text") or "").strip():
+                    continue
+            cands.append({"partIds": pids, "text": (c.get("text") or "").strip(), "evidenceIds": evs,
+                          "basis": c.get("basis") if c.get("basis") in BASIS else "statement"})
+
+        if verdict == "answer" and cands:
+            out[ref.item_id] = _resolve(ref, cands, reg)
+            continue
+        ev_ids = valid_ev(row.get("evidenceIds")) or [e for c in cands for e in c["evidenceIds"]]
+        if verdict == "not_applicable" and ev_ids:
+            res_item.update(status="not_applicable", note=reason, confidence=0.8,
+                            evidence=[reg[e]["evidence"] for e in ev_ids])
+        elif verdict == "needs_human" or (verdict == "not_applicable" and not ev_ids) or (verdict == "answer" and row.get("candidates")):
+            res_item.update(status="needs_human", confidence=0.3,
+                            note=reason or "The model's answer could not be checked against the evidence.",
+                            evidence=[reg[e]["evidence"] for e in ev_ids])
+        else:
+            res_item.update(status="missing", note=reason if reason and reason != "dry run" else "")
+        out[ref.item_id] = res_item
+    return out
+
+
+def fill_all(compiled: Compiled, canon: dict, reg: dict, assignment: dict, photo_uploads: list[dict],
+             context: str, on_progress=None) -> tuple[dict, list[str]]:
+    photo_index = {u["id"]: f"P{i}" for i, u in enumerate(photo_uploads, 1)}
+    photo_ev = {u["id"]: {"type": "photo", "photoId": u["id"], "file": u["filename"], "observation": "assigned to this slot"}
+                for u in photo_uploads}
+    seg_keys = sorted({(r.block_index, r.segment_index) for r in compiled.fillable})
+    results: dict = {}
+    errors: list[str] = []
+
+    def work(key):
+        refs = compiled.segment_items(*key)
+        try:
+            return key, fill_segment(refs, canon, reg, assignment, photo_index, photo_ev, context), None
+        except Exception as exc:
+            return key, {}, f"{refs[0].segment_name if refs else key}: {exc}"
+
+    with ThreadPoolExecutor(max_workers=settings.max_parallel) as pool:
+        for n, (key, res, err) in enumerate(pool.map(work, seg_keys), 1):
+            results.update(res)
+            if err:
+                errors.append(err)
+            if on_progress:
+                on_progress(n, len(seg_keys))
+    for ref in compiled.fillable:
+        if ref.item_id not in results:
+            r = blank_result(ref)
+            r["status"] = "needs_human"
+            r["note"] = "This segment could not be processed; see run errors."
+            results[ref.item_id] = r
+    return results, errors
+
+
+def manifest_gaps(analyses: list[dict], assignment: dict) -> list[dict]:
+    """Photos the consultant announced for a slot that has no photo."""
+    gaps = []
+    for a in analyses:
+        for m in a["manifest"]:
+            pid = m.get("slotPartId")
+            if pid and pid != "none" and not assignment.get(pid):
+                gaps.append(m)
+    return gaps
+
+
+def first(lst: list, default: Optional[dict] = None):
+    return lst[0] if lst else default

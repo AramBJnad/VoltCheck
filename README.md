@@ -1,0 +1,159 @@
+# Site Visit Copilot
+
+Reonic track, Big Berlin Hack 2026. Upload a site visit's **meeting transcript** and **photos**, pick the **checklist type**, and the app fills the Reonic checklist for you:
+- each answer comes with its evidence (photo or transcript quote);
+- photos are sorted into the right slots;
+- conflicts and gaps are flagged;
+- risks (asbestos roof, old meter cabinet, …) are raised for the planner;
+- what's still missing can be requested from the homeowner through a portal link. Their answers flow back in automatically.
+
+Everything runs locally on your computer. The only outside service is the Gemini API.
+
+---
+
+## Turn it on (Windows)
+
+1. Install **Python 3.11 or newer** from https://www.python.org/downloads/. Tick "Add python.exe to PATH" during setup.
+2. Get a **Gemini API key** at https://aistudio.google.com/apikey.
+3. In this folder, **double-click `start.bat`**, or in PowerShell run:
+   ```powershell
+   .\start.ps1
+   ```
+
+On the first run the script:
+- creates a Python environment in `.venv` and installs the dependencies (about a minute);
+- creates `.env` from `.env.example` and asks for your Gemini API key. Paste it, or just press Enter to start a **dry run** without Gemini;
+- starts the server and opens **http://127.0.0.1:8000** in your browser.
+
+Stop the server with **Ctrl+C** in the window. Later starts skip the setup and take a few seconds.
+
+### Without the script (any OS)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+copy .env.example .env
+.\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+On macOS or Linux, use `.venv/bin/python` and `cp` instead. Put your key into `.env` before starting.
+
+---
+
+## Using it
+
+1. **New visit.** Fill in:
+   - **Checklist type**: one of the 9 types from `checklist.types.ts`.
+   - **Checklist template**: the example `checklist.example.en.json` is offered for `h360Offer`. For any other type, upload a template JSON whose `type` matches.
+   - **Visit details**: reference, date, engineer, homeowner name and contact.
+   - **Scope** (optional): leave it empty to detect it from the conversation.
+   - **Files**: the **transcript JSON** and the **photos**.
+2. **Wait for the run.** A progress bar shows each stage: sorting photos, reading the transcript, filling the checklist. A typical visit takes 1–3 minutes.
+3. **Action list.** Work through what needs you, in this order:
+   - flags for the planner;
+   - **conflicts**, each showing both sides with evidence. Pick one or keep the current answer;
+   - items that **need you**;
+   - **missing** items (required first);
+   - photos that went into no slot;
+   - low-confidence answers.
+4. **Checklist.** The full template in Reonic's order, with block colours and a "ready to sign" status per segment.
+   - Click an evidence chip to see the photo, or the transcript at that moment.
+   - **Edit** changes a value. Edits are pinned: re-runs never overwrite them.
+   - **Not applicable** marks an item that doesn't apply.
+   - **Sign** a segment by typing a name. Signatures that lock a segment freeze it until the signature is removed.
+5. **Homeowner requests.** Missing photos and answers the homeowner can provide appear as drafts.
+   - Edit and **approve** them, then send the **portal link** to the homeowner.
+   - Their uploads and answers start a new run automatically. A request closes itself once its item is filled.
+6. **Export JSON** downloads the filled checklist. It's keyed by the template's own item and part ids.
+
+You can add more photos or transcripts to a visit at any time ("Add photos" / "Add transcript"). Only the new material is sent to Gemini; everything else comes from the cache.
+
+---
+
+## Configuration (`.env`)
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `GEMINI_API_KEY` | – | Your Gemini API key |
+| `GEMINI_MOCK` | `false` | `true` runs without Gemini. Photos are sorted by file name only and transcripts aren't read. For trying the UI |
+| `MODEL_TRIAGE` | `gemini-4-hydrogen` | Photo sorting, quality check, meter/nameplate reading |
+| `MODEL_SECOND_LOOK` | `gemini-4-argon` | Second look at critical or unclear photos (meter cabinet, roof, nameplate) |
+| `MODEL_TRANSCRIPT` | `gemini-4-argon` | Reads the transcript: speakers, scope, facts, announced photos |
+| `MODEL_FILL` | `gemini-4-argon` | Maps the evidence onto each segment's items |
+| `MODEL_COMPILER` | `gemini-4-carbon` | Once per template: groups duplicate questions, decides who can answer what |
+| `MODEL_REQUESTS` | `gemini-3.5-flash-lite` | Words the homeowner requests |
+| `MODEL_FALLBACK` | `gemini-3.8-flash` | Used automatically when a model above fails |
+| `SECOND_LOOK` | `true` | Turn the second look off to save cost |
+| `MAX_PARALLEL_CALLS` | `4` | Gemini calls at the same time |
+| `HOST` / `PORT` | `127.0.0.1` / `8000` | Where the server listens |
+| `PUBLIC_BASE_URL` | `http://127.0.0.1:8000` | Base of the homeowner portal link |
+| `DATA_DIR` | `data` | Database and uploads |
+
+The model IDs were taken from Google's Gemini models page on 2026-11-28. If Google renames one, change it here.
+
+---
+
+## How it works
+
+The full design is in [ARCHITECTURE.md](ARCHITECTURE.md). In short: separate steps, the model proposes, code decides.
+
+| Stage | What happens | Where |
+|---|---|---|
+| S0 Intake | Validates the template against `checklist.types.ts` (including the rules in its comments) and the transcript format. Removes photo location data | `app/pipeline/ingest.py`, `app/checklist/model.py` |
+| S1 Compile | Flattens the template into tasks: Radio item, Checkbox part, Image slot, Freetext item. Gemini groups duplicate questions and marks who can answer each one (cached per template) | `app/checklist/compile.py`, `app/pipeline/canonical.py` |
+| S2 Photos | One call per photo: category, quality, readings, risk cues, which slots it fits. Code assigns slots, respecting `maxAttachments` and `allowedAttachmentType` | `app/pipeline/photos.py` |
+| S3 Transcript | Speaker roles (played-back media is ignored), scope, facts with their kind (estimate, measurement, …), photos announced during the visit. Code drops any fact whose quote isn't in the transcript | `app/pipeline/transcript.py` |
+| S4+S5 Fill | Per segment, Gemini maps evidence onto each item's own options. Option ids are an enum, so it **can't invent an option**. Code applies the fusion rules: a measurement beats an estimate, a later statement beats an earlier one, a photo vs. the conversation becomes a **conflict** | `app/pipeline/fill.py` |
+| S6 Status | Show/hide conditions, task status, segment completion, signature locks. Code only, as in `checklist.types.ts` | `app/checklist/engine.py` |
+| S7 Flags | Rules for asbestos, meter cabinet, less than 5 m to the neighbour, unknown main fuse, access, existing systems, photos announced but never uploaded, bad photo quality | `app/pipeline/flags.py` |
+| S8 Requests | Drafts for what the homeowner can supply. Never planner-only items, never bank data | `app/pipeline/requests.py` |
+
+**Statuses:** `filled`, `missing`, `conflict`, `needs_human` (shown as "Needs you"), `not_applicable`, `hidden`. "Not applicable" counts as done for a required task, as `checklist.types.ts` allows.
+
+---
+
+## Project layout
+
+```
+app/
+  main.py                FastAPI: engineer API, homeowner portal API, static UI
+  config.py, db.py       settings from .env, SQLite storage
+  checklist/             contract (model.py), compiler, status engine
+  pipeline/              S0–S8 and the run orchestrator (run.py)
+  gemini/client.py       structured JSON calls, cache, retries, fallback, dry run
+  static/                engineer UI (index.html, app.js, styles.css) and portal.html
+tests/                   unit tests and a dry-run end-to-end API test
+start.ps1 / start.bat    one-step start
+checklist.types.ts, checklist.example.en.json, transcript-*.json, CONTEXT.md   challenge material
+site/                    static "Checklist Anatomy" explainer (python site/build.py)
+```
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python -m pytest -q
+```
+The tests run without Gemini (dry run, throwaway data folder). They cover:
+- the template contract, including its enums being checked against `checklist.types.ts`;
+- conditions, completion and signature locks;
+- the fusion rules;
+- a full API flow: create visit → run → edit → sign/lock → homeowner portal answer and photo → re-run → export.
+
+---
+
+## Known limitations
+
+- **The Gemini path has not been run end to end yet.** The build was checked in dry-run mode and with unit tests; calls to the real models need your key. The request schemas are accepted by the `google-genai` SDK, but the first real run is the real test. Check **Run details** after it.
+- **Model IDs change.** If a model is renamed or retired, update `.env`. Failing calls fall back to `MODEL_FALLBACK`.
+- **Uploads:** photos (JPEG, PNG, WebP) and Reonic transcript JSON only. No PDFs, videos or HEIC yet. **Voice memos are a later feature** (ARCHITECTURE.md §14).
+- **Only `h360Offer` has a sample template.** Other types need your own template JSON.
+- **The homeowner portal runs on your computer.** The homeowner can only open the link if they can reach this machine (same network, or a tunnel; set `PUBLIC_BASE_URL`). Sending the link by SMS or email isn't built: copy the link.
+- **No login.** The app is meant for local use. Don't expose it to the internet as it is.
+- **Signatures are typed names**, not drawn signatures.
+- **Photo dry run** sorts by file name only. Real sorting needs Gemini.
+
+## Data and privacy
+
+- Uploads and results stay in `data/`, which git ignores.
+- Photo location data (EXIF) is stripped on upload.
+- Bank details (the power of attorney) are never requested and never sent to a model.
+- Gemini receives the transcript text and the photos. Use a paid Gemini API key for real customer data, and check Google's data-use terms first.
+- `.env` holds your key and is never committed.

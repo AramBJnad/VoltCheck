@@ -1,0 +1,25 @@
+# secrets
+.env
+
+# local runtime data (uploads, database)
+data/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# generated static site build
+site/index.html
+site/preview.html
+
+# editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+data-*/
+
+# local tooling
+.claude/

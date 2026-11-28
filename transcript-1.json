@@ -1,0 +1,1625 @@
+{
+  "meetingName": "First appointment - heat pump and PV",
+  "segments": [
+    {
+      "timeSeconds": 3.2,
+      "speaker": "Speaker 1",
+      "text": "Oh, that's service. Thank you very much."
+    },
+    {
+      "timeSeconds": 6.77,
+      "speaker": "Speaker 2",
+      "text": "Sure. Milk? Sugar?"
+    },
+    {
+      "timeSeconds": 8.86,
+      "speaker": "Speaker 1",
+      "text": "No, black is perfect, thanks."
+    },
+    {
+      "timeSeconds": 17.29,
+      "speaker": "Speaker 1",
+      "text": "Mm. Wow. Okay, that's really good coffee. What beans are these?"
+    },
+    {
+      "timeSeconds": 21.48,
+      "speaker": "Speaker 2",
+      "text": "Huh?"
+    },
+    {
+      "timeSeconds": 22.56,
+      "speaker": "Speaker 1",
+      "text": "The beans, what are you using?"
+    },
+    {
+      "timeSeconds": 25.78,
+      "speaker": "Speaker 2",
+      "text": "Oh. That's from a tiny little roastery, a friend of ours swears by them, so we ordered a whole sack. Fifty kilos, I think."
+    },
+    {
+      "timeSeconds": 34.32,
+      "speaker": "Speaker 1",
+      "text": "Fifty kilos? Okay. Really good, though."
+    },
+    {
+      "timeSeconds": 37.68,
+      "speaker": "Speaker 1",
+      "text": "So, um, quick word on what we're doing today."
+    },
+    {
+      "timeSeconds": 41.26,
+      "speaker": "Speaker 2",
+      "text": "Mm-hmm."
+    },
+    {
+      "timeSeconds": 42.98,
+      "speaker": "Speaker 1",
+      "text": "First we figure out what size you'd actually need here, and whether it's even doable in this house."
+    },
+    {
+      "timeSeconds": 49.63,
+      "speaker": "Speaker 1",
+      "text": "And if it is, then the question is when you'd be ready to install."
+    },
+    {
+      "timeSeconds": 55.05,
+      "speaker": "Speaker 2",
+      "text": "Honestly, as soon as possible. The old boiler is really struggling."
+    },
+    {
+      "timeSeconds": 59.58,
+      "speaker": "Speaker 1",
+      "text": "Okay. Good to know. I'm the team lead for this area, my team does, uh, around a thousand, twelve hundred heat pumps a year."
+    },
+    {
+      "timeSeconds": 67.98,
+      "speaker": "Speaker 2",
+      "text": "Okay."
+    },
+    {
+      "timeSeconds": 69.44,
+      "speaker": "Speaker 1",
+      "text": "And we do these group installations, seventy to a hundred heat pumps in one area within a few weeks."
+    },
+    {
+      "timeSeconds": 76.67,
+      "speaker": "Speaker 2",
+      "text": "Mm-hmm."
+    },
+    {
+      "timeSeconds": 77.99,
+      "speaker": "Speaker 1",
+      "text": "And around here, right now, twelve financings fell through. The banks said no."
+    },
+    {
+      "timeSeconds": 82.89,
+      "speaker": "Speaker 2",
+      "text": "Financing isn't an issue for us."
+    },
+    {
+      "timeSeconds": 85.58,
+      "speaker": "Speaker 1",
+      "text": "No, no, all good. Just, seven of those slots are already gone this week, so there are a few left. That's all."
+    },
+    {
+      "timeSeconds": 93.4,
+      "speaker": "Speaker 2",
+      "text": "Okay."
+    },
+    {
+      "timeSeconds": 94.53,
+      "speaker": "Speaker 1",
+      "text": "Right. Let me just get this thing connected to the internet."
+    },
+    {
+      "timeSeconds": 113.2,
+      "speaker": "Speaker 1",
+      "text": "There we go. So. Is it just the heat pump, or are you also thinking about PV?"
+    },
+    {
+      "timeSeconds": 119.33,
+      "speaker": "Speaker 2",
+      "text": "Well, I actually thought it would be smarter to do the hot water with, um, not photovoltaics, the other one. Solar thermal."
+    },
+    {
+      "timeSeconds": 127.29,
+      "speaker": "Speaker 1",
+      "text": "You don't need that."
+    },
+    {
+      "timeSeconds": 129.56,
+      "speaker": "Speaker 1",
+      "text": "No, no. If you're putting in a heat pump, solar thermal doesn't really make sense anymore. Then you're much better off with PV on the roof."
+    },
+    {
+      "timeSeconds": 138.89,
+      "speaker": "Speaker 2",
+      "text": "Okay."
+    },
+    {
+      "timeSeconds": 140.93,
+      "speaker": "Speaker 2",
+      "text": "Hm. But the feed-in tariff, that's going away next year anyway, isn't it?"
+    },
+    {
+      "timeSeconds": 145.71,
+      "speaker": "Speaker 1",
+      "text": "Exactly. And the seven cents, that's a joke anyway."
+    },
+    {
+      "timeSeconds": 149.78,
+      "speaker": "Speaker 2",
+      "text": "It's absurd. Show me anybody who produces a kilowatt hour for seven cents."
+    },
+    {
+      "timeSeconds": 155.54,
+      "speaker": "Speaker 2",
+      "text": "Whatever. Politics. Don't get me started."
+    },
+    {
+      "timeSeconds": 158.23,
+      "speaker": "Speaker 1",
+      "text": "Ha. Okay. Can I put your mobile number in here?"
+    },
+    {
+      "timeSeconds": 162.71,
+      "speaker": "Speaker 2",
+      "text": "Yes, the one from the form."
+    },
+    {
+      "timeSeconds": 165.34,
+      "speaker": "Speaker 1",
+      "text": "And email, same as on the enquiry?"
+    },
+    {
+      "timeSeconds": 168.61,
+      "speaker": "Speaker 2",
+      "text": "Same one. That address is ancient, I've had it for twenty-five years."
+    },
+    {
+      "timeSeconds": 173.61,
+      "speaker": "Speaker 1",
+      "text": "Okay. Do you know your current electricity consumption?"
+    },
+    {
+      "timeSeconds": 177.28,
+      "speaker": "Speaker 2",
+      "text": "Electricity? That's not interesting, is it?"
+    },
+    {
+      "timeSeconds": 179.84,
+      "speaker": "Speaker 1",
+      "text": "It is, actually. With a heat pump you're entitled to a dynamic tariff, you buy straight from the exchange, and the system runs the heat pump when it's cheap."
+    },
+    {
+      "timeSeconds": 190.67,
+      "speaker": "Speaker 2",
+      "text": "We talked about that on the phone already. I don't really want that."
+    },
+    {
+      "timeSeconds": 195.68,
+      "speaker": "Speaker 1",
+      "text": "Why not?"
+    },
+    {
+      "timeSeconds": 197.49,
+      "speaker": "Speaker 2",
+      "text": "Because I have it at the company. Dynamic tariff. Sometimes it's thirteen cents, but then all the extra charges come on top, I end up at twenty-six, twenty-seven, and when it goes wrong I've paid a euro per kilowatt hour."
+    },
+    {
+      "timeSeconds": 211.38,
+      "speaker": "Speaker 2",
+      "text": "No, honestly. Not here. I don't want to be watching the stock market to heat my house."
+    },
+    {
+      "timeSeconds": 217.76,
+      "speaker": "Speaker 1",
+      "text": "Okay. Fair enough. What do you pay per kilowatt hour now?"
+    },
+    {
+      "timeSeconds": 222.65,
+      "speaker": "Speaker 2",
+      "text": "Thirty-seven cents, I think. Comes to about a thousand euros a year, we don't use much power."
+    },
+    {
+      "timeSeconds": 229.31,
+      "speaker": "Speaker 1",
+      "text": "Thirty-seven, a thousand euros, so roughly twenty-seven hundred kilowatt hours."
+    },
+    {
+      "timeSeconds": 233.11,
+      "speaker": "Speaker 2",
+      "text": "Something like that, yes."
+    },
+    {
+      "timeSeconds": 235.02,
+      "speaker": "Speaker 1",
+      "text": "And gas? Do you have a gas bill handy?"
+    },
+    {
+      "timeSeconds": 238.53,
+      "speaker": "Speaker 2",
+      "text": "That's why I got it out. Here. Forty-six thousand kilowatt hours last year."
+    },
+    {
+      "timeSeconds": 243.86,
+      "speaker": "Speaker 1",
+      "text": "Forty-six thousand. Okay, that's quite a bit."
+    },
+    {
+      "timeSeconds": 247.05,
+      "speaker": "Speaker 2",
+      "text": "It is. But we also cook with gas. And we cook a lot."
+    },
+    {
+      "timeSeconds": 252.17,
+      "speaker": "Speaker 1",
+      "text": "Every day?"
+    },
+    {
+      "timeSeconds": 253.96,
+      "speaker": "Speaker 2",
+      "text": "Almost every day, yeah."
+    },
+    {
+      "timeSeconds": 255.77,
+      "speaker": "Speaker 1",
+      "text": "Then cooking is maybe five, six, seven thousand of that. Let's say forty thousand for heating and hot water."
+    },
+    {
+      "timeSeconds": 262.94,
+      "speaker": "Speaker 2",
+      "text": "Mm-hmm. And in money, that's a bit over five and a half thousand. Gross."
+    },
+    {
+      "timeSeconds": 268.52,
+      "speaker": "Speaker 1",
+      "text": "So with the heat pump, one kilowatt hour of electricity makes about four of heat. Forty thousand of heat is ten thousand of electricity, at twenty-three cents that's twenty-three hundred."
+    },
+    {
+      "timeSeconds": 279.06,
+      "speaker": "Speaker 2",
+      "text": "Twenty-three cents only if I take your dynamic tariff."
+    },
+    {
+      "timeSeconds": 282.59,
+      "speaker": "Speaker 1",
+      "text": "Fair. I always calculate conservatively anyway. Ballpark you'd save over three thousand a year."
+    },
+    {
+      "timeSeconds": 288.07,
+      "speaker": "Speaker 2",
+      "text": "Ballpark. Okay."
+    },
+    {
+      "timeSeconds": 295.4,
+      "speaker": "Speaker 1",
+      "text": "So, the building. Only radiators here, right? No underfloor heating?"
+    },
+    {
+      "timeSeconds": 299.3,
+      "speaker": "Speaker 2",
+      "text": "Only radiators."
+    },
+    {
+      "timeSeconds": 300.41,
+      "speaker": "Speaker 1",
+      "text": "Year of construction?"
+    },
+    {
+      "timeSeconds": 302.52,
+      "speaker": "Speaker 2",
+      "text": "Fifties, I think. Fifty-eight, fifty-nine."
+    },
+    {
+      "timeSeconds": 304.5,
+      "speaker": "Speaker 1",
+      "text": "Fifty-nine. Living space?"
+    },
+    {
+      "timeSeconds": 306.49,
+      "speaker": "Speaker 2",
+      "text": "Two hundred fifty square metres. Plus the basement, that's about a hundred."
+    },
+    {
+      "timeSeconds": 311.83,
+      "speaker": "Speaker 1",
+      "text": "Is the basement heated?"
+    },
+    {
+      "timeSeconds": 313.4,
+      "speaker": "Speaker 2",
+      "text": "No."
+    },
+    {
+      "timeSeconds": 314.95,
+      "speaker": "Speaker 1",
+      "text": "How many floors?"
+    },
+    {
+      "timeSeconds": 316.7,
+      "speaker": "Speaker 2",
+      "text": "Three. Three plus the basement."
+    },
+    {
+      "timeSeconds": 319.11,
+      "speaker": "Speaker 1",
+      "text": "Ceilings, two forty-five or so?"
+    },
+    {
+      "timeSeconds": 321.29,
+      "speaker": "Speaker 2",
+      "text": "Hm, not that high. Not that low either."
+    },
+    {
+      "timeSeconds": 324.41,
+      "speaker": "Speaker 1",
+      "text": "May I?"
+    },
+    {
+      "timeSeconds": 334.98,
+      "speaker": "Speaker 1",
+      "text": "Two fifty-four. Okay."
+    },
+    {
+      "timeSeconds": 337.18,
+      "speaker": "Speaker 1",
+      "text": "And the attic, is that heated?"
+    },
+    {
+      "timeSeconds": 340.31,
+      "speaker": "Speaker 2",
+      "text": "Barely. There are radiators up there, but we only keep it from freezing. Bedrooms and so on, we don't really heat up there."
+    },
+    {
+      "timeSeconds": 348.57,
+      "speaker": "Speaker 1",
+      "text": "How warm do you like it? Twenty, twenty-one, or more like eighteen, nineteen?"
+    },
+    {
+      "timeSeconds": 353.69,
+      "speaker": "Speaker 2",
+      "text": "Down here we like it warm. Not twenty-five, but twenty-one, twenty-two. Problem is, the gas boiler doesn't manage to get the house properly warm."
+    },
+    {
+      "timeSeconds": 362.26,
+      "speaker": "Speaker 1",
+      "text": "Oh, really?"
+    },
+    {
+      "timeSeconds": 363.27,
+      "speaker": "Speaker 2",
+      "text": "It was a bit undersized from the start. We have the tiled stove in the living room as well, wood, that helps."
+    },
+    {
+      "timeSeconds": 371.68,
+      "speaker": "Speaker 1",
+      "text": "Okay. Detached house. Walls, not insulated?"
+    },
+    {
+      "timeSeconds": 374.93,
+      "speaker": "Speaker 2",
+      "text": "No, the walls aren't insulated."
+    },
+    {
+      "timeSeconds": 377.15,
+      "speaker": "Speaker 1",
+      "text": "Roof?"
+    },
+    {
+      "timeSeconds": 378.29,
+      "speaker": "Speaker 2",
+      "text": "Roof is insulated. It's a timber roof, insulation on top of the rafters. Fourteen or sixteen centimetres, something like that. We did that when we bought the place, redid the whole roof."
+    },
+    {
+      "timeSeconds": 389.32,
+      "speaker": "Speaker 1",
+      "text": "Basement ceiling?"
+    },
+    {
+      "timeSeconds": 390.24,
+      "speaker": "Speaker 2",
+      "text": "That's insulated too, from below. Twelve centimetres, I think. An energy advisor recommended it at some point."
+    },
+    {
+      "timeSeconds": 396.74,
+      "speaker": "Speaker 1",
+      "text": "Windows?"
+    },
+    {
+      "timeSeconds": 397.69,
+      "speaker": "Speaker 2",
+      "text": "Wooden windows. Double glazed."
+    },
+    {
+      "timeSeconds": 399.5,
+      "speaker": "Speaker 1",
+      "text": "Okay."
+    },
+    {
+      "timeSeconds": 411.68,
+      "speaker": "Speaker 1",
+      "text": "So. Roughly we'd need seventeen point eight kilowatts. That means either a sixteen or a nineteen kilowatt unit, and I'll calculate with the nineteen."
+    },
+    {
+      "timeSeconds": 420.3,
+      "speaker": "Speaker 2",
+      "text": "Mm-hmm."
+    },
+    {
+      "timeSeconds": 421.36,
+      "speaker": "Speaker 1",
+      "text": "This is a rough number, maybe ninety-five percent. If you go ahead, we do a full heat load calculation. Every room, every radiator, every window, the whole house scanned once."
+    },
+    {
+      "timeSeconds": 432.24,
+      "speaker": "Speaker 2",
+      "text": "Okay."
+    },
+    {
+      "timeSeconds": 433.49,
+      "speaker": "Speaker 1",
+      "text": "Because the heat pump can't be too small,"
+    },
+    {
+      "timeSeconds": 435.83,
+      "speaker": "Speaker 2",
+      "text": "Or too big."
+    },
+    {
+      "timeSeconds": 437.62,
+      "speaker": "Speaker 1",
+      "text": "Exactly. And no chimney sweep afterwards. Maintenance is basically once a year you take the filter out, clean it, put it back in. Done."
+    },
+    {
+      "timeSeconds": 446.16,
+      "speaker": "Speaker 2",
+      "text": "Sounds good."
+    },
+    {
+      "timeSeconds": 447.74,
+      "speaker": "Speaker 1",
+      "text": "Shall we have a look at the boiler room?"
+    },
+    {
+      "timeSeconds": 451.48,
+      "speaker": "Speaker 2",
+      "text": "Sure, it's downstairs. Mind your head on the stairs."
+    },
+    {
+      "timeSeconds": 479.59,
+      "speaker": "Speaker 1",
+      "text": "Oh yeah. It is low down here."
+    },
+    {
+      "timeSeconds": 482.87,
+      "speaker": "Speaker 2",
+      "text": "Told you."
+    },
+    {
+      "timeSeconds": 484.1,
+      "speaker": "Speaker 1",
+      "text": "Let me measure the way down. Stairs are fine, about eighty-five wide."
+    },
+    {
+      "timeSeconds": 494.03,
+      "speaker": "Speaker 1",
+      "text": "The door at the bottom here, that's the tight spot. Seventy-two wide, and, um, one ninety-two high at the frame."
+    },
+    {
+      "timeSeconds": 502.15,
+      "speaker": "Speaker 2",
+      "text": "Is that a problem?"
+    },
+    {
+      "timeSeconds": 504.34,
+      "speaker": "Speaker 1",
+      "text": "No, the indoor parts are fine, the tank we can tip a bit. And the room itself, ceiling is"
+    },
+    {
+      "timeSeconds": 516.54,
+      "speaker": "Speaker 1",
+      "text": "two oh two."
+    },
+    {
+      "timeSeconds": 518.04,
+      "speaker": "Speaker 2",
+      "text": "Mm."
+    },
+    {
+      "timeSeconds": 519.65,
+      "speaker": "Speaker 1",
+      "text": "That's the thing. A normal buffer tank needs about two ten to stand up, so here we'd need a special, lower tank. There's a small surcharge on that."
+    },
+    {
+      "timeSeconds": 529.54,
+      "speaker": "Speaker 2",
+      "text": "How much?"
+    },
+    {
+      "timeSeconds": 530.68,
+      "speaker": "Speaker 1",
+      "text": "Seven hundred fifteen."
+    },
+    {
+      "timeSeconds": 532.28,
+      "speaker": "Speaker 2",
+      "text": "Okay."
+    },
+    {
+      "timeSeconds": 534.07,
+      "speaker": "Speaker 1",
+      "text": "So, this is the old boiler. Let me get a picture of the whole thing."
+    },
+    {
+      "timeSeconds": 545.06,
+      "speaker": "Speaker 1",
+      "text": "And the nameplate, where's the nameplate, behind this flap?"
+    },
+    {
+      "timeSeconds": 548.65,
+      "speaker": "Speaker 2",
+      "text": "On the side, I think. Yeah, there."
+    },
+    {
+      "timeSeconds": 551.7,
+      "speaker": "Speaker 1",
+      "text": "Okay, got it. Vaillant, two thousand four, twenty-four kilowatts. Yeah, for two fifty square metres with those walls that's on the small side."
+    },
+    {
+      "timeSeconds": 560.73,
+      "speaker": "Speaker 1",
+      "text": "And the hot water comes from this tank here?"
+    },
+    {
+      "timeSeconds": 564.45,
+      "speaker": "Speaker 2",
+      "text": "Yes, the boiler heats it. That's a hundred and sixty litres, I think."
+    },
+    {
+      "timeSeconds": 569.64,
+      "speaker": "Speaker 1",
+      "text": "For both bathrooms?"
+    },
+    {
+      "timeSeconds": 571.96,
+      "speaker": "Speaker 2",
+      "text": "For everything down here and the first floor. Up in the attic there's a little shower room, that has its own electric thing on the wall. Instantaneous heater."
+    },
+    {
+      "timeSeconds": 581.63,
+      "speaker": "Speaker 1",
+      "text": "Ah, okay. Do you use that much?"
+    },
+    {
+      "timeSeconds": 585.12,
+      "speaker": "Speaker 2",
+      "text": "Only when we have guests up there."
+    },
+    {
+      "timeSeconds": 588.51,
+      "speaker": "Speaker 1",
+      "text": "And with two of you, the hundred sixty litres are enough?"
+    },
+    {
+      "timeSeconds": 592.58,
+      "speaker": "Speaker 2",
+      "text": "Mostly. When there are visitors it runs out sometimes."
+    },
+    {
+      "timeSeconds": 596.32,
+      "speaker": "Speaker 1",
+      "text": "Then with the new system the hot water goes into a hybrid tank, that's buffer and hot water in one. That'll be plenty."
+    },
+    {
+      "timeSeconds": 604.83,
+      "speaker": "Speaker 2",
+      "text": "Mm-hmm."
+    },
+    {
+      "timeSeconds": 606.3,
+      "speaker": "Speaker 1",
+      "text": "And the gas stays for the cooker?"
+    },
+    {
+      "timeSeconds": 609.56,
+      "speaker": "Speaker 2",
+      "text": "Well, yes. The cooker we'd like to keep."
+    },
+    {
+      "timeSeconds": 613.27,
+      "speaker": "Speaker 1",
+      "text": "Then the gas connection stays, only the boiler goes. That's fine, just good to know."
+    },
+    {
+      "timeSeconds": 619.52,
+      "speaker": "Speaker 1",
+      "text": "So, the new indoor unit would go right here, where the boiler is now. Let me take a photo of the spot."
+    },
+    {
+      "timeSeconds": 632.24,
+      "speaker": "Speaker 2",
+      "text": "And where do the pipes go out?"
+    },
+    {
+      "timeSeconds": 635.68,
+      "speaker": "Speaker 1",
+      "text": "Through this wall. That's the garden side, right?"
+    },
+    {
+      "timeSeconds": 639.4,
+      "speaker": "Speaker 2",
+      "text": "Yes, behind there is the garden."
+    },
+    {
+      "timeSeconds": 642.26,
+      "speaker": "Speaker 1",
+      "text": "Then we drill the core hole about here, above the window. I'll take a picture of that from inside."
+    },
+    {
+      "timeSeconds": 653.16,
+      "speaker": "Speaker 2",
+      "text": "How big is that hole?"
+    },
+    {
+      "timeSeconds": 655.46,
+      "speaker": "Speaker 1",
+      "text": "About fifteen centimetres. Sealed airtight afterwards, you won't see much."
+    },
+    {
+      "timeSeconds": 659.61,
+      "speaker": "Speaker 1",
+      "text": "From here to where the unit stands outside, that's maybe seven metres of pipe. That's included. If it gets longer, it's a hundred euros net per extra metre."
+    },
+    {
+      "timeSeconds": 669.17,
+      "speaker": "Speaker 2",
+      "text": "Okay."
+    },
+    {
+      "timeSeconds": 670.09,
+      "speaker": "Speaker 1",
+      "text": "Where's your meter cabinet?"
+    },
+    {
+      "timeSeconds": 672.51,
+      "speaker": "Speaker 2",
+      "text": "Out here in the hallway. Under the basement stairs."
+    },
+    {
+      "timeSeconds": 688.88,
+      "speaker": "Speaker 1",
+      "text": "Can I open it?"
+    },
+    {
+      "timeSeconds": 690.64,
+      "speaker": "Speaker 2",
+      "text": "Go ahead."
+    },
+    {
+      "timeSeconds": 691.78,
+      "speaker": "Speaker 1",
+      "text": "Oh. That's an old one. I'll photograph it open."
+    },
+    {
+      "timeSeconds": 700.69,
+      "speaker": "Speaker 1",
+      "text": "Hang on, the light's reflecting off the cover. Let me take that again."
+    },
+    {
+      "timeSeconds": 711.15,
+      "speaker": "Speaker 2",
+      "text": "That's from back when it was a three-family house."
+    },
+    {
+      "timeSeconds": 714.78,
+      "speaker": "Speaker 1",
+      "text": "Three-family?"
+    },
+    {
+      "timeSeconds": 716.14,
+      "speaker": "Speaker 2",
+      "text": "It used to be three flats. When we bought it we turned it into one house. That's why there are three meter slots."
+    },
+    {
+      "timeSeconds": 724.93,
+      "speaker": "Speaker 1",
+      "text": "So it's a single-family house now."
+    },
+    {
+      "timeSeconds": 727.98,
+      "speaker": "Speaker 2",
+      "text": "Yes. Just us."
+    },
+    {
+      "timeSeconds": 729.45,
+      "speaker": "Speaker 1",
+      "text": "And how many meters are active?"
+    },
+    {
+      "timeSeconds": 732.14,
+      "speaker": "Speaker 2",
+      "text": "Just the one."
+    },
+    {
+      "timeSeconds": 733.97,
+      "speaker": "Speaker 1",
+      "text": "Hm. This one here is running, though."
+    },
+    {
+      "timeSeconds": 737.15,
+      "speaker": "Speaker 2",
+      "text": "Ah. Right, that's the attic. That used to be the top flat, it's guest rooms now, but it's still on its own meter. Forgot about that. It hardly uses anything."
+    },
+    {
+      "timeSeconds": 747.81,
+      "speaker": "Speaker 1",
+      "text": "Okay, so two active meters. Then we'd merge those into one. Let me read the numbers. This is the main one."
+    },
+    {
+      "timeSeconds": 756.07,
+      "speaker": "Speaker 1",
+      "text": "One E S Y, one one six one, two zero four nine three seven."
+    },
+    {
+      "timeSeconds": 761.14,
+      "speaker": "Speaker 2",
+      "text": "Mm-hmm."
+    },
+    {
+      "timeSeconds": 762.81,
+      "speaker": "Speaker 1",
+      "text": "Display says one point eight point zero, thirty-seven thousand nine hundred six. Photo, so the number and the reading are both on there."
+    },
+    {
+      "timeSeconds": 776.08,
+      "speaker": "Speaker 1",
+      "text": "No two point eight point zero, obviously, nothing fed in yet."
+    },
+    {
+      "timeSeconds": 780.86,
+      "speaker": "Speaker 1",
+      "text": "And the attic one. One E M H, zero zero one five, eight eight two three zero six."
+    },
+    {
+      "timeSeconds": 792.91,
+      "speaker": "Speaker 1",
+      "text": "Honestly, this whole cabinet has to go. No room for the PV, old fuses, it won't get past the grid operator. We'd put in a completely new meter cabinet."
+    },
+    {
+      "timeSeconds": 802.87,
+      "speaker": "Speaker 2",
+      "text": "What does that cost?"
+    },
+    {
+      "timeSeconds": 804.57,
+      "speaker": "Speaker 1",
+      "text": "Thirty-five hundred. And the grid operator swaps the meter for a two-way meter anyway, once the PV is on."
+    },
+    {
+      "timeSeconds": 811.88,
+      "speaker": "Speaker 2",
+      "text": "Could the new one go somewhere else?"
+    },
+    {
+      "timeSeconds": 814.86,
+      "speaker": "Speaker 1",
+      "text": "If it doesn't bother you here, I'd keep it right here."
+    },
+    {
+      "timeSeconds": 819.32,
+      "speaker": "Speaker 2",
+      "text": "Doesn't bother me."
+    },
+    {
+      "timeSeconds": 820.64,
+      "speaker": "Speaker 1",
+      "text": "And the main fuse box, that's this grey one up here? I'll take a picture of that closed."
+    },
+    {
+      "timeSeconds": 831.34,
+      "speaker": "Speaker 1",
+      "text": "One more thing. With a heat pump you get reduced grid fees, that's paragraph fourteen a. Two options. Module one is a flat discount on the bill, module two is a reduced rate, but that needs its own meter."
+    },
+    {
+      "timeSeconds": 844.93,
+      "speaker": "Speaker 2",
+      "text": "What's simpler?"
+    },
+    {
+      "timeSeconds": 846.17,
+      "speaker": "Speaker 1",
+      "text": "Module one. Runs over the normal meter."
+    },
+    {
+      "timeSeconds": 849.18,
+      "speaker": "Speaker 2",
+      "text": "Then module one. I don't want yet another meter in there."
+    },
+    {
+      "timeSeconds": 853.95,
+      "speaker": "Speaker 1",
+      "text": "Okay. Then no separate meter for the heat pump. Noted."
+    },
+    {
+      "timeSeconds": 858.58,
+      "speaker": "Speaker 1",
+      "text": "Let's go outside."
+    },
+    {
+      "timeSeconds": 883.54,
+      "speaker": "Speaker 1",
+      "text": "So this is the wall behind the boiler room."
+    },
+    {
+      "timeSeconds": 887.19,
+      "speaker": "Speaker 2",
+      "text": "Yes, that's the boiler room window there."
+    },
+    {
+      "timeSeconds": 890.76,
+      "speaker": "Speaker 1",
+      "text": "Then the hole comes out here. Let me get that from this side as well."
+    },
+    {
+      "timeSeconds": 901.86,
+      "speaker": "Speaker 1",
+      "text": "And the unit, I'd put it right there."
+    },
+    {
+      "timeSeconds": 905.68,
+      "speaker": "Speaker 2",
+      "text": "Where the rhubarb is."
+    },
+    {
+      "timeSeconds": 907.62,
+      "speaker": "Speaker 1",
+      "text": "Ha, yes. Where the rhubarb is. We could also do a wall bracket, but on the ground is better. Quieter."
+    },
+    {
+      "timeSeconds": 914.81,
+      "speaker": "Speaker 2",
+      "text": "The rhubarb is my wife's. We'll see about that."
+    },
+    {
+      "timeSeconds": 919.09,
+      "speaker": "Speaker 1",
+      "text": "I'll take a picture with a bit of the surroundings so the planners see it."
+    },
+    {
+      "timeSeconds": 931.23,
+      "speaker": "Speaker 1",
+      "text": "How far is the neighbour?"
+    },
+    {
+      "timeSeconds": 933.93,
+      "speaker": "Speaker 2",
+      "text": "The house over there? Not that close."
+    },
+    {
+      "timeSeconds": 936.98,
+      "speaker": "Speaker 1",
+      "text": "Let me pace it."
+    },
+    {
+      "timeSeconds": 952.21,
+      "speaker": "Speaker 1",
+      "text": "About fourteen metres to their house."
+    },
+    {
+      "timeSeconds": 954.84,
+      "speaker": "Speaker 2",
+      "text": "Is the noise going to be an issue?"
+    },
+    {
+      "timeSeconds": 958.13,
+      "speaker": "Speaker 1",
+      "text": "No. It's about as loud as a fridge. At fourteen metres they won't hear a thing."
+    },
+    {
+      "timeSeconds": 964.75,
+      "speaker": "Speaker 1",
+      "text": "We'd pour a small foundation here. Ground is level, that's good."
+    },
+    {
+      "timeSeconds": 969.7,
+      "speaker": "Speaker 2",
+      "text": "Look, a lizard."
+    },
+    {
+      "timeSeconds": 971.31,
+      "speaker": "Speaker 1",
+      "text": "Sorry?"
+    },
+    {
+      "timeSeconds": 972.75,
+      "speaker": "Speaker 2",
+      "text": "Lizard. There, in the light well. Just ran behind the pot."
+    },
+    {
+      "timeSeconds": 984.5,
+      "speaker": "Speaker 1",
+      "text": "If we do PV, the scaffolding goes along the eaves. This side and the other side."
+    },
+    {
+      "timeSeconds": 990.15,
+      "speaker": "Speaker 2",
+      "text": "On this side there's the hedge."
+    },
+    {
+      "timeSeconds": 992.85,
+      "speaker": "Speaker 1",
+      "text": "Between wall and hedge, one fifty. That's enough. I'll photograph it for the scaffolders."
+    },
+    {
+      "timeSeconds": 1003.61,
+      "speaker": "Speaker 1",
+      "text": "And the other side is the terrace?"
+    },
+    {
+      "timeSeconds": 1006.12,
+      "speaker": "Speaker 2",
+      "text": "Yes, paving."
+    },
+    {
+      "timeSeconds": 1007.77,
+      "speaker": "Speaker 1",
+      "text": "They can stand on that, no problem. Picture of that too."
+    },
+    {
+      "timeSeconds": 1028.75,
+      "speaker": "Speaker 1",
+      "text": "Shall we fly? I'll get the drone from the car."
+    },
+    {
+      "timeSeconds": 1033.08,
+      "speaker": "Speaker 2",
+      "text": "Sure, I'll come."
+    },
+    {
+      "timeSeconds": 1072.04,
+      "speaker": "Speaker 1",
+      "text": "Okay, she's going up."
+    },
+    {
+      "timeSeconds": 1074.0,
+      "speaker": "Speaker 2",
+      "text": "Do you need a licence for that?"
+    },
+    {
+      "timeSeconds": 1076.8,
+      "speaker": "Speaker 1",
+      "text": "You do, yeah, a small one. And you can't fly as far as you used to."
+    },
+    {
+      "timeSeconds": 1082.51,
+      "speaker": "Speaker 2",
+      "text": "Cool, though."
+    },
+    {
+      "timeSeconds": 1099.84,
+      "speaker": "Speaker 1",
+      "text": "So, east-west, like I thought. Dormers on both sides, and the antenna there in the middle."
+    },
+    {
+      "timeSeconds": 1106.49,
+      "speaker": "Speaker 2",
+      "text": "Yeah, the antenna. Can that be moved?"
+    },
+    {
+      "timeSeconds": 1109.73,
+      "speaker": "Speaker 1",
+      "text": "Not that easy. There's a skylight right next to it, that's where you climb out to adjust it, right?"
+    },
+    {
+      "timeSeconds": 1116.51,
+      "speaker": "Speaker 2",
+      "text": "Yes, exactly."
+    },
+    {
+      "timeSeconds": 1117.81,
+      "speaker": "Speaker 1",
+      "text": "Then we plan around it."
+    },
+    {
+      "timeSeconds": 1131.45,
+      "speaker": "Speaker 1",
+      "text": "Oh, wait, that's your house? I planned it on the neighbour's roof."
+    },
+    {
+      "timeSeconds": 1136.19,
+      "speaker": "Speaker 2",
+      "text": "Ha."
+    },
+    {
+      "timeSeconds": 1137.11,
+      "speaker": "Speaker 1",
+      "text": "Doesn't matter. Good thing we're flying."
+    },
+    {
+      "timeSeconds": 1152.02,
+      "speaker": "Speaker 1",
+      "text": "Okay, I've got pictures of both roof sides. The garage roof we leave out, and the dormer faces."
+    },
+    {
+      "timeSeconds": 1158.56,
+      "speaker": "Speaker 1",
+      "text": "Pitch. Earlier I said about twenty-five, didn't I?"
+    },
+    {
+      "timeSeconds": 1162.42,
+      "speaker": "Speaker 2",
+      "text": "You said it looked pretty flat."
+    },
+    {
+      "timeSeconds": 1164.67,
+      "speaker": "Speaker 1",
+      "text": "The drone says twenty-eight degrees. So a bit steeper than I thought. Fine either way."
+    },
+    {
+      "timeSeconds": 1169.95,
+      "speaker": "Speaker 2",
+      "text": "And the tiles, are those a problem? They're beaver tails, I think."
+    },
+    {
+      "timeSeconds": 1174.9,
+      "speaker": "Speaker 1",
+      "text": "No, those aren't beaver tails. Beaver tails are the flat ones with the round end. These are concrete, Frankfurt pan tiles. Very common, easy to work with."
+    },
+    {
+      "timeSeconds": 1184.64,
+      "speaker": "Speaker 2",
+      "text": "Ah. Okay."
+    },
+    {
+      "timeSeconds": 1186.38,
+      "speaker": "Speaker 1",
+      "text": "Do you have a spare one lying around?"
+    },
+    {
+      "timeSeconds": 1189.92,
+      "speaker": "Speaker 2",
+      "text": "In the garage. There's a little stack."
+    },
+    {
+      "timeSeconds": 1193.56,
+      "speaker": "Speaker 1",
+      "text": "Let me get a close-up of one later."
+    },
+    {
+      "timeSeconds": 1215.99,
+      "speaker": "Speaker 1",
+      "text": "Okay. Landing."
+    },
+    {
+      "timeSeconds": 1240.84,
+      "speaker": "Speaker 1",
+      "text": "Can I just take one of these for a second? Close-up on the ground here. Thanks."
+    },
+    {
+      "timeSeconds": 1265.95,
+      "speaker": "Speaker 1",
+      "text": "What's beeping? Ah, the drone isn't properly off."
+    },
+    {
+      "timeSeconds": 1269.96,
+      "speaker": "Speaker 2",
+      "text": "Can I get you something? Water? Apple spritzer?"
+    },
+    {
+      "timeSeconds": 1273.36,
+      "speaker": "Speaker 1",
+      "text": "Water would be great, thanks. It's hot today."
+    },
+    {
+      "timeSeconds": 1290.78,
+      "speaker": "Speaker 1",
+      "text": "So. On the roof we get twenty-four modules, four hundred fifty watts each, that's ten point eight kilowatt peak. East and west."
+    },
+    {
+      "timeSeconds": 1298.8,
+      "speaker": "Speaker 2",
+      "text": "Mm-hmm."
+    },
+    {
+      "timeSeconds": 1299.94,
+      "speaker": "Speaker 1",
+      "text": "That needs about fifty square metres. We have that easily."
+    },
+    {
+      "timeSeconds": 1304.34,
+      "speaker": "Speaker 2",
+      "text": "I don't need the whole roof covered. Ten, eleven is plenty for us."
+    },
+    {
+      "timeSeconds": 1309.2,
+      "speaker": "Speaker 1",
+      "text": "That's what I'd recommend anyway. These are glass-glass modules, newest generation. Ten, fifteen percent more yield than the old glass-foil ones."
+    },
+    {
+      "timeSeconds": 1316.74,
+      "speaker": "Speaker 2",
+      "text": "I have two big systems at the company, I know a bit about it."
+    },
+    {
+      "timeSeconds": 1322.1,
+      "speaker": "Speaker 1",
+      "text": "Oh, okay. So nothing on this roof yet? No balcony module either?"
+    },
+    {
+      "timeSeconds": 1326.8,
+      "speaker": "Speaker 2",
+      "text": "No, nothing here. Only at the company."
+    },
+    {
+      "timeSeconds": 1329.78,
+      "speaker": "Speaker 1",
+      "text": "How big are those?"
+    },
+    {
+      "timeSeconds": 1331.68,
+      "speaker": "Speaker 2",
+      "text": "Seventeen and eighty-three kilowatt peak. The first one was way too expensive. The second one paid for itself in seven years."
+    },
+    {
+      "timeSeconds": 1339.84,
+      "speaker": "Speaker 1",
+      "text": "And a battery, you'd want one?"
+    },
+    {
+      "timeSeconds": 1342.26,
+      "speaker": "Speaker 2",
+      "text": "Yes. Definitely."
+    },
+    {
+      "timeSeconds": 1343.65,
+      "speaker": "Speaker 1",
+      "text": "Ten kilowatt hours. And there's backup included, island mode. If the grid goes down in the street, you still have power in the house."
+    },
+    {
+      "timeSeconds": 1352.98,
+      "speaker": "Speaker 2",
+      "text": "That's important to me. That is actually important."
+    },
+    {
+      "timeSeconds": 1356.52,
+      "speaker": "Speaker 1",
+      "text": "And the energy manager is included. It pushes the solar surplus into the heat pump and the battery, heats up the tank when the sun's out."
+    },
+    {
+      "timeSeconds": 1365.65,
+      "speaker": "Speaker 2",
+      "text": "That, yes. That makes sense. Just not the stock exchange tariff."
+    },
+    {
+      "timeSeconds": 1370.33,
+      "speaker": "Speaker 1",
+      "text": "Understood. Electric car planned?"
+    },
+    {
+      "timeSeconds": 1372.31,
+      "speaker": "Speaker 2",
+      "text": "No, I don't think so. I ride my e-bike everywhere."
+    },
+    {
+      "timeSeconds": 1376.43,
+      "speaker": "Speaker 1",
+      "text": "Wallbox, no?"
+    },
+    {
+      "timeSeconds": 1378.16,
+      "speaker": "Speaker 2",
+      "text": "No. Then you'd have to run a cable over to the garage. Not now."
+    },
+    {
+      "timeSeconds": 1395.3,
+      "speaker": "Speaker 3",
+      "text": "Hello! Sorry, I'm late."
+    },
+    {
+      "timeSeconds": 1397.67,
+      "speaker": "Speaker 1",
+      "text": "Hello, no problem at all. Nice to meet you."
+    },
+    {
+      "timeSeconds": 1401.8,
+      "speaker": "Speaker 3",
+      "text": "Somebody has to work when the husband has a day off."
+    },
+    {
+      "timeSeconds": 1406.03,
+      "speaker": "Speaker 1",
+      "text": "We've already walked around, flown the drone, looked at everything. I'll quickly show you."
+    },
+    {
+      "timeSeconds": 1411.42,
+      "speaker": "Speaker 3",
+      "text": "Okay."
+    },
+    {
+      "timeSeconds": 1412.44,
+      "speaker": "Speaker 1",
+      "text": "The outdoor unit would go here, in the garden."
+    },
+    {
+      "timeSeconds": 1416.79,
+      "speaker": "Speaker 3",
+      "text": "Where the rhubarb is?"
+    },
+    {
+      "timeSeconds": 1419.06,
+      "speaker": "Speaker 2",
+      "text": "I told him."
+    },
+    {
+      "timeSeconds": 1420.62,
+      "speaker": "Speaker 3",
+      "text": "Well. Something has to die. The rhubarb moves."
+    },
+    {
+      "timeSeconds": 1424.04,
+      "speaker": "Speaker 1",
+      "text": "We'll be gentle with it."
+    },
+    {
+      "timeSeconds": 1426.57,
+      "speaker": "Speaker 3",
+      "text": "And the noise?"
+    },
+    {
+      "timeSeconds": 1428.94,
+      "speaker": "Speaker 1",
+      "text": "Like a fridge."
+    },
+    {
+      "timeSeconds": 1437.98,
+      "speaker": "Speaker 1",
+      "text": "So, let me tell you what it costs. Heat pump, nineteen kilowatts, turnkey, fifty-two thousand five hundred sixty."
+    },
+    {
+      "timeSeconds": 1444.64,
+      "speaker": "Speaker 2",
+      "text": "With everything?"
+    },
+    {
+      "timeSeconds": 1446.57,
+      "speaker": "Speaker 1",
+      "text": "Everything. Removing the old boiler, the foundation, core hole, the hybrid tank, the electrics, connecting the heating circuits. Refrigerant is R290, natural."
+    },
+    {
+      "timeSeconds": 1454.85,
+      "speaker": "Speaker 2",
+      "text": "Mm-hmm."
+    },
+    {
+      "timeSeconds": 1455.7,
+      "speaker": "Speaker 1",
+      "text": "Plus the meter cabinet, thirty-five hundred, plus the seven fifteen for the low tank. And the PV with the battery and the scaffolding is twenty-two five."
+    },
+    {
+      "timeSeconds": 1465.48,
+      "speaker": "Speaker 3",
+      "text": "So where does that leave us?"
+    },
+    {
+      "timeSeconds": 1468.45,
+      "speaker": "Speaker 1",
+      "text": "Before subsidy, around seventy-nine. For the heat pump we still get a subsidy of twelve thousand eight hundred eighty."
+    },
+    {
+      "timeSeconds": 1475.1,
+      "speaker": "Speaker 2",
+      "text": "You said it was more a while ago?"
+    },
+    {
+      "timeSeconds": 1478.81,
+      "speaker": "Speaker 1",
+      "text": "Four weeks ago it was sixteen and a half. It drops every few months, by about twenty-five hundred."
+    },
+    {
+      "timeSeconds": 1486.16,
+      "speaker": "Speaker 1",
+      "text": "And because of the group installation I can give you a special price on the heat pump. Forty-nine two sixty-six instead of fifty-two five sixty. And the manufacturer gives you a thousand back on the PV if everything's from them."
+    },
+    {
+      "timeSeconds": 1500.58,
+      "speaker": "Speaker 1",
+      "text": "So all in, after subsidy, we're at around sixty-two thousand."
+    },
+    {
+      "timeSeconds": 1504.12,
+      "speaker": "Speaker 3",
+      "text": "Wow."
+    },
+    {
+      "timeSeconds": 1505.52,
+      "speaker": "Speaker 2",
+      "text": "Honestly, I'd hoped for forty."
+    },
+    {
+      "timeSeconds": 1508.06,
+      "speaker": "Speaker 1",
+      "text": "For the heat pump alone after subsidy, you'd get close. Not for everything."
+    },
+    {
+      "timeSeconds": 1512.92,
+      "speaker": "Speaker 3",
+      "text": "My brother had an offer made. He's at twenty-five thousand."
+    },
+    {
+      "timeSeconds": 1517.61,
+      "speaker": "Speaker 1",
+      "text": "When did he get that?"
+    },
+    {
+      "timeSeconds": 1520.3,
+      "speaker": "Speaker 3",
+      "text": "Recently. He hasn't decided yet."
+    },
+    {
+      "timeSeconds": 1522.9,
+      "speaker": "Speaker 1",
+      "text": "And his house?"
+    },
+    {
+      "timeSeconds": 1525.13,
+      "speaker": "Speaker 3",
+      "text": "Newer. Much better insulated, smaller."
+    },
+    {
+      "timeSeconds": 1527.66,
+      "speaker": "Speaker 1",
+      "text": "Then that's not really comparable. Your house needs nineteen kilowatts."
+    },
+    {
+      "timeSeconds": 1531.96,
+      "speaker": "Speaker 2",
+      "text": "I just feel like companies want three, four times what it costs them."
+    },
+    {
+      "timeSeconds": 1536.76,
+      "speaker": "Speaker 1",
+      "text": "I understand."
+    },
+    {
+      "timeSeconds": 1538.07,
+      "speaker": "Speaker 1",
+      "text": "Break-even for both together is around eleven years."
+    },
+    {
+      "timeSeconds": 1541.26,
+      "speaker": "Speaker 2",
+      "text": "With your three percent inflation."
+    },
+    {
+      "timeSeconds": 1543.4,
+      "speaker": "Speaker 1",
+      "text": "And without the CO2 price going up. That comes on top every year."
+    },
+    {
+      "timeSeconds": 1548.75,
+      "speaker": "Speaker 2",
+      "text": "If it really comes. The government changes, they're rewriting the heating law again, who knows. Too many factors."
+    },
+    {
+      "timeSeconds": 1555.45,
+      "speaker": "Speaker 1",
+      "text": "And keep in mind, around thirty percent of the heat pump's power comes from the roof. You'd be at about sixty percent self-sufficiency."
+    },
+    {
+      "timeSeconds": 1563.92,
+      "speaker": "Speaker 2",
+      "text": "In winter the PV makes basically nothing."
+    },
+    {
+      "timeSeconds": 1567.29,
+      "speaker": "Speaker 1",
+      "text": "Less, but not nothing, even with clouds you get"
+    },
+    {
+      "timeSeconds": 1569.99,
+      "speaker": "Speaker 2",
+      "text": "A tenth. Ten kilowatt peak is ten kilowatt peak."
+    },
+    {
+      "timeSeconds": 1573.58,
+      "speaker": "Speaker 3",
+      "text": "Peter, does that matter right now?"
+    },
+    {
+      "timeSeconds": 1575.95,
+      "speaker": "Speaker 2",
+      "text": "No. Fine."
+    },
+    {
+      "timeSeconds": 1577.44,
+      "speaker": "Speaker 3",
+      "text": "Let's just look at it properly at home."
+    },
+    {
+      "timeSeconds": 1586.77,
+      "speaker": "Speaker 1",
+      "text": "So. When do we install? That's the question."
+    },
+    {
+      "timeSeconds": 1590.19,
+      "speaker": "Speaker 2",
+      "text": "You won't get an answer from me today. Definitely not."
+    },
+    {
+      "timeSeconds": 1594.12,
+      "speaker": "Speaker 1",
+      "text": "Okay."
+    },
+    {
+      "timeSeconds": 1595.85,
+      "speaker": "Speaker 2",
+      "text": "I'm getting more offers. Sorry. That's just how I do it."
+    },
+    {
+      "timeSeconds": 1600.23,
+      "speaker": "Speaker 1",
+      "text": "No, I understand. It's only the slots, and the subsidy going down."
+    },
+    {
+      "timeSeconds": 1605.32,
+      "speaker": "Speaker 2",
+      "text": "When is your group installation?"
+    },
+    {
+      "timeSeconds": 1608.3,
+      "speaker": "Speaker 1",
+      "text": "End of August, actually."
+    },
+    {
+      "timeSeconds": 1610.32,
+      "speaker": "Speaker 2",
+      "text": "That's too soon. Realistically, beginning of next year. So four, five, six months from now. Not before."
+    },
+    {
+      "timeSeconds": 1616.92,
+      "speaker": "Speaker 3",
+      "text": "Not before Christmas, anyway."
+    },
+    {
+      "timeSeconds": 1618.91,
+      "speaker": "Speaker 1",
+      "text": "For the PV that's a shame, because of the seven cents."
+    },
+    {
+      "timeSeconds": 1623.82,
+      "speaker": "Speaker 2",
+      "text": "Seven cents. Like I said, a joke."
+    },
+    {
+      "timeSeconds": 1626.61,
+      "speaker": "Speaker 1",
+      "text": "Okay, Mr. Becker. Then I'll send you the offer by email, today."
+    },
+    {
+      "timeSeconds": 1631.62,
+      "speaker": "Speaker 2",
+      "text": "Or Monday morning, no rush. It's Friday."
+    },
+    {
+      "timeSeconds": 1635.2,
+      "speaker": "Speaker 1",
+      "text": "And a second one, valid two months, with the special conditions."
+    },
+    {
+      "timeSeconds": 1639.87,
+      "speaker": "Speaker 2",
+      "text": "Good. With the profitability calculation and all the charts, I'll go through it in peace."
+    },
+    {
+      "timeSeconds": 1645.44,
+      "speaker": "Speaker 1",
+      "text": "Of course. Also, just so you know, another big solar company is going door to door in this street."
+    },
+    {
+      "timeSeconds": 1652.18,
+      "speaker": "Speaker 3",
+      "text": "Yes, we saw."
+    },
+    {
+      "timeSeconds": 1654.0,
+      "speaker": "Speaker 1",
+      "text": "I won't name names. Just if you compare, compare apples with apples. Real COP, not the one on paper."
+    },
+    {
+      "timeSeconds": 1667.39,
+      "speaker": "Speaker 3",
+      "text": "Oh, and the other house, ask him."
+    },
+    {
+      "timeSeconds": 1670.2,
+      "speaker": "Speaker 2",
+      "text": "Right. We have a rented house as well, four units, old oil heating."
+    },
+    {
+      "timeSeconds": 1675.21,
+      "speaker": "Speaker 1",
+      "text": "How old is the heating?"
+    },
+    {
+      "timeSeconds": 1678.31,
+      "speaker": "Speaker 2",
+      "text": "Thirty years. Maybe twenty-eight, I don't know exactly. Six, seven thousand litres a year, three hundred eighty-five square metres."
+    },
+    {
+      "timeSeconds": 1685.06,
+      "speaker": "Speaker 1",
+      "text": "Then we might have to cascade, two units, and for rentals the subsidy is lower. If that ends up at eighty thousand just for the heat pump, I'd advise against it."
+    },
+    {
+      "timeSeconds": 1696.12,
+      "speaker": "Speaker 2",
+      "text": "Okay. That's honest."
+    },
+    {
+      "timeSeconds": 1698.39,
+      "speaker": "Speaker 1",
+      "text": "I'd have to look at it first."
+    },
+    {
+      "timeSeconds": 1706.93,
+      "speaker": "Speaker 1",
+      "text": "Last thing, for the grid operator registration later I need a date of birth. Yours?"
+    },
+    {
+      "timeSeconds": 1712.24,
+      "speaker": "Speaker 2",
+      "text": "Mine is the"
+    },
+    {
+      "timeSeconds": 1712.97,
+      "speaker": "Speaker 3",
+      "text": "The electricity contract is in my name."
+    },
+    {
+      "timeSeconds": 1715.83,
+      "speaker": "Speaker 2",
+      "text": "Oh, right. Then hers."
+    },
+    {
+      "timeSeconds": 1718.45,
+      "speaker": "Speaker 3",
+      "text": "Seventeenth of March, sixty-six."
+    },
+    {
+      "timeSeconds": 1720.9,
+      "speaker": "Speaker 1",
+      "text": "Seventeenth of March, nineteen sixty-six. Thanks."
+    },
+    {
+      "timeSeconds": 1723.61,
+      "speaker": "Speaker 1",
+      "text": "And there's a power of attorney for the grid operator, with your bank details on it. I'll send that with the offer, you fill it in and send it back."
+    },
+    {
+      "timeSeconds": 1733.93,
+      "speaker": "Speaker 3",
+      "text": "Fine."
+    },
+    {
+      "timeSeconds": 1735.43,
+      "speaker": "Speaker 1",
+      "text": "Okay. Then thank you both for your time, and the coffee."
+    },
+    {
+      "timeSeconds": 1739.89,
+      "speaker": "Speaker 1",
+      "text": "Have a nice weekend."
+    },
+    {
+      "timeSeconds": 1741.98,
+      "speaker": "Speaker 3",
+      "text": "You too. Bye."
+    },
+    {
+      "timeSeconds": 1743.46,
+      "speaker": "Speaker 2",
+      "text": "Bye."
+    }
+  ]
+}

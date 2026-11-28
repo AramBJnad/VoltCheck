@@ -1,0 +1,190 @@
+"""S2: photo triage. One Gemini call per photo, run in parallel; second look on critical photos.
+
+Slot assignment is code: a photo goes into every slot it fits with confidence >= ASSIGN_MIN, best first,
+at most maxAttachments per slot (types.ts:124), and only into slots whose allowedAttachmentType accepts
+images (types.ts:206-207).
+"""
+from __future__ import annotations
+
+import re
+from concurrent.futures import ThreadPoolExecutor
+
+from ..config import settings
+from ..gemini.client import generate_json
+from .ingest import model_image
+
+ASSIGN_MIN = 0.5
+CATEGORIES = [
+    "roof", "roof_tile", "meter_cabinet", "meter", "service_connection_box", "heating_system", "nameplate",
+    "hot_water_tank", "indoor_location", "wall_penetration_inside", "wall_penetration_outside", "outdoor_location",
+    "scaffolding_area", "solar_thermal", "existing_pv", "document", "other",
+]
+CRITICAL = {"meter_cabinet", "meter", "roof", "roof_tile", "nameplate", "service_connection_box"}
+RISK_CUES = [
+    "corrugated_fibre_cement", "screw_fuses", "wooden_board", "no_free_meter_space", "old_meter_cabinet",
+    "main_fuse_not_visible", "chimney", "skylight", "dormer", "satellite_dish", "existing_pv",
+    "existing_solar_thermal", "existing_wallbox", "no_hot_water_tank", "narrow_access", "water_damage",
+]
+IMAGE_OK = {"Image", "Both", "All"}
+
+SYSTEM = (
+    "You inspect photos taken during a site visit for solar (PV), battery and heat pump installations in Germany. "
+    "Describe only what is visible. Never guess hidden details; say so in notes instead. Return JSON only."
+)
+
+
+def schema(slot_ids: list[str], fact_keys: list[str]) -> dict:
+    nullable_str = {"type": "string"}  # empty string when not visible
+    return {
+        "type": "object",
+        "properties": {
+            "category": {"type": "string", "enum": CATEGORIES},
+            "caption": {"type": "string"},
+            "slotCandidates": {"type": "array", "items": {"type": "object", "properties": {
+                "partId": {"type": "string", "enum": slot_ids + ["none"]},
+                "confidence": {"type": "number"}}, "required": ["partId", "confidence"]}},
+            "quality": {"type": "object", "properties": {
+                "blurry": {"type": "boolean"}, "reflection": {"type": "boolean"}, "tooDark": {"type": "boolean"},
+                "obstruction": {"type": "boolean"}, "notes": {"type": "string"}},
+                "required": ["blurry", "reflection", "tooDark", "obstruction", "notes"]},
+            "readings": {"type": "object", "properties": {
+                "meterNumber": nullable_str, "reading_1_8_0": nullable_str, "reading_2_8_0": nullable_str,
+                "nameplateMake": nullable_str, "nameplateYear": nullable_str, "nameplatePowerKw": nullable_str}},
+            "observations": {"type": "array", "items": {"type": "object", "properties": {
+                "factKey": {"type": "string", "enum": fact_keys + ["other"]},
+                "value": {"type": "string"}, "confidence": {"type": "number"}},
+                "required": ["factKey", "value", "confidence"]}},
+            "riskCues": {"type": "array", "items": {"type": "string", "enum": RISK_CUES}},
+        },
+        "required": ["category", "caption", "slotCandidates", "quality", "readings", "observations", "riskCues"],
+    }
+
+
+def prompt(slots: list[dict], facts: list[dict], hint: str = "") -> str:
+    slot_lines = "\n".join(
+        f"- partId={s['id']} | {s['item_title']} > {s['title']}" + (f" ({s['description']})" if s["description"] else "")
+        + (f" | item note: {s['item_description']}" if s.get("item_description") else "")
+        for s in slots)
+    fact_lines = "\n".join(f"- {f['factKey']}: {f['question']}" + (f" (options: {f['options']})" if f.get("options") else "")
+                           for f in facts)
+    return f"""Classify this site-visit photo.
+
+1. category and a one-sentence caption of what is visible.
+2. slotCandidates: every upload slot below this photo fits, with confidence 0-1. Use "none" if it fits no slot.
+   A photo may fit several slots.
+{slot_lines}
+3. quality: blurry, reflection/glare, too dark, obstruction (finger, shadow, object in front). Short notes.
+4. readings: copy text exactly as printed (meter number, 1.8.0 / 2.8.0 readings, heating nameplate make,
+   year, power). Empty string if not visible or not readable.
+5. observations: facts this photo shows for the questions below. Use the option wording when options exist.
+   Only what is clearly visible; give a confidence.
+{fact_lines or '- none'}
+6. riskCues: risks visible in the photo. corrugated_fibre_cement = corrugated fibre cement roof sheets (may contain
+   asbestos). screw_fuses, wooden_board, no_free_meter_space, old_meter_cabinet = outdated meter cabinet.
+   main_fuse_not_visible = service connection box closed so the main fuse rating cannot be read.
+{('Context: ' + hint) if hint else ''}"""
+
+
+_WORD = re.compile(r"[a-z]+")
+
+
+def _mock(filename: str, slots: list[dict], hint_part: str = "") -> dict:
+    """Dry run: guess from the file name (e.g. 13_meter_cabinet_old.jpg)."""
+    words = set(_WORD.findall(filename.lower().replace("_", " ")))
+    cands = []
+    for s in slots:
+        sw = set(_WORD.findall((s["title"] + " " + s["item_title"]).lower())) - {"of", "the", "a", "photo", "photos", "to", "on", "and"}
+        overlap = len(words & sw)
+        if overlap:
+            cands.append({"partId": s["id"], "confidence": min(0.95, 0.45 + 0.2 * overlap)})
+    if hint_part:
+        cands.append({"partId": hint_part, "confidence": 0.95})
+    cands.sort(key=lambda c: -c["confidence"])
+    cat = next((c for c in CATEGORIES if set(c.split("_")) <= words), "other")
+    cues = [c for c in RISK_CUES if set(c.split("_")) <= words]
+    if {"asbestos"} & words or {"fibre", "cement"} <= words:
+        cues.append("corrugated_fibre_cement")
+    if "old" in words and "cabinet" in words:
+        cues.append("old_meter_cabinet")
+    return {
+        "category": cat, "caption": f"(dry run) guessed from file name '{filename}'",
+        "slotCandidates": cands[:3] or [{"partId": "none", "confidence": 0.5}],
+        "quality": {"blurry": "blurry" in words or "blur" in words, "reflection": "reflection" in words or "glare" in words,
+                    "tooDark": "dark" in words, "obstruction": "finger" in words or "fingers" in words, "notes": "dry run"},
+        "readings": {}, "observations": [], "riskCues": sorted(set(cues)),
+    }
+
+
+def _clean(res: dict, slot_ids: set[str], fact_keys: set[str]) -> dict:
+    res["category"] = res.get("category") if res.get("category") in CATEGORIES else "other"
+    res["slotCandidates"] = [c for c in res.get("slotCandidates", []) if c.get("partId") in slot_ids or c.get("partId") == "none"]
+    for c in res["slotCandidates"]:
+        c["confidence"] = max(0.0, min(1.0, float(c.get("confidence") or 0)))
+    res["observations"] = [o for o in res.get("observations", []) if o.get("factKey") in fact_keys | {"other"}]
+    res["riskCues"] = [c for c in res.get("riskCues", []) if c in RISK_CUES]
+    q = res.get("quality") or {}
+    res["quality"] = {k: bool(q.get(k)) for k in ("blurry", "reflection", "tooDark", "obstruction")} | {"notes": q.get("notes", "")}
+    res["readings"] = {k: v for k, v in (res.get("readings") or {}).items() if v not in (None, "", "null")}
+    return res
+
+
+def triage_one(upload: dict, slots: list[dict], facts: list[dict]) -> dict:
+    slot_ids = [s["id"] for s in slots]
+    keys = sorted({f["factKey"] for f in facts})
+    hint_part = (upload.get("meta") or {}).get("targetPartId", "")
+    hint = ""
+    if hint_part:
+        s = next((x for x in slots if x["id"] == hint_part), None)
+        if s:
+            hint = f"The homeowner uploaded this photo when asked for: {s['item_title']} > {s['title']}."
+    image = [(model_image(upload), "image/jpeg")]
+    sch, pr = schema(slot_ids, keys), prompt(slots, facts, hint)
+    validate = lambda r: _clean(r, set(slot_ids), set(keys))  # noqa: E731
+    res = generate_json("s2_triage", settings.model_triage, SYSTEM, pr, sch, images=image,
+                        mock=lambda: _mock(upload["filename"], slots, hint_part), validate=validate)
+    best = max([c["confidence"] for c in res["slotCandidates"] if c["partId"] != "none"] or [0])
+    if settings.second_look and not settings.mock and (res["category"] in CRITICAL or best < 0.7):
+        try:
+            res2 = generate_json("s2_second_look", settings.model_second_look, SYSTEM, pr, sch, images=image, validate=validate)
+            res2["secondLook"] = True
+            res = res2
+        except Exception:
+            res["secondLookFailed"] = True
+    if hint_part and not any(c["partId"] == hint_part for c in res["slotCandidates"]):
+        res["slotCandidates"].append({"partId": hint_part, "confidence": 0.6, "fromRequest": True})
+    return res
+
+
+def triage_all(photo_uploads: list[dict], slots: list[dict], facts: list[dict], on_progress=None) -> dict:
+    """Return {uploadId: triage result or {'error': msg}}."""
+    out: dict = {}
+
+    def work(u):
+        try:
+            return u["id"], triage_one(u, slots, facts)
+        except Exception as exc:
+            return u["id"], {"error": str(exc)}
+
+    with ThreadPoolExecutor(max_workers=settings.max_parallel) as pool:
+        for n, (uid, res) in enumerate(pool.map(work, photo_uploads), 1):
+            out[uid] = res
+            if on_progress:
+                on_progress(n, len(photo_uploads))
+    return out
+
+
+def assign_slots(photo_uploads: list[dict], triage: dict, slots: list[dict]) -> dict:
+    """Return {partId: [uploadId, ...]} following maxAttachments and allowedAttachmentType."""
+    by_slot: dict[str, list[tuple[float, str]]] = {s["id"]: [] for s in slots}
+    allowed = {s["id"]: s["allowed"] in IMAGE_OK for s in slots}
+    for u in photo_uploads:
+        res = triage.get(u["id"]) or {}
+        for c in res.get("slotCandidates", []):
+            pid = c.get("partId")
+            if pid in by_slot and allowed[pid] and c.get("confidence", 0) >= ASSIGN_MIN:
+                by_slot[pid].append((c["confidence"], u["id"]))
+    out = {}
+    for s in slots:
+        ranked = sorted(by_slot[s["id"]], key=lambda x: -x[0])[: s["max"]]
+        out[s["id"]] = [uid for _, uid in ranked]
+    return out

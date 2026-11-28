@@ -1,0 +1,1153 @@
+{
+  "type": "h360Offer",
+  "blocks": [
+    {
+      "name": "PV",
+      "textColor": "#ffffff",
+      "backgroundColor": "#92d050",
+      "segments": [
+        {
+          "name": "PV: Basic customer information",
+          "textColor": "#ffffff",
+          "backgroundColor": "#92d050",
+          "items": [
+            {
+              "id": "9ad18d00-d779-4868-b1d8-475aca011906",
+              "type": "Title",
+              "title": "Customer's PV product wishes"
+            },
+            {
+              "id": "6c27d96c-a094-4a04-a792-66b929c22029",
+              "type": "Radio",
+              "title": "Desired system size in kWp",
+              "description": "How large does the customer imagine the PV system?",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "71481414-335a-49f3-998f-733251db7ab7",
+                  "text": "< 5 kWp"
+                },
+                {
+                  "id": "868861be-1ddf-42f9-94f6-cdf56288e0ba",
+                  "text": "5-7 kWp"
+                },
+                {
+                  "id": "20008972-5d23-4df1-8f6b-8f0933b4e24c",
+                  "text": "7-10 kWp"
+                },
+                {
+                  "id": "9004bed8-4ef4-4be8-923c-41f18601075c",
+                  "text": "10-15 kWp"
+                },
+                {
+                  "id": "7c0e8c64-0a1e-4bd0-8cd9-d630a13a38e8",
+                  "text": "As much as possible"
+                }
+              ]
+            },
+            {
+              "id": "b5e75f13-f2fc-4213-8877-e749616d3f8e",
+              "type": "Radio",
+              "title": "Does the customer want smart energy management?",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "5658cef7-0066-4811-9465-6be36adc046a",
+                  "text": "Yes"
+                },
+                {
+                  "id": "9cb92d4d-9520-42c8-a490-c83eb4d04a2b",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "9e6950c6-70b7-4121-acb7-f4a348826585",
+              "type": "Radio",
+              "title": "When should the project be carried out?",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "01f71abe-0b92-4e40-ba72-73718b31accf",
+                  "text": "As soon as possible"
+                },
+                {
+                  "id": "eae19f44-81c0-46d8-8bcd-831f99cff499",
+                  "text": "In 2-3 months"
+                },
+                {
+                  "id": "74500378-6d1d-4d7c-bfe3-ca2e3b15da79",
+                  "text": "In 4-6 months"
+                },
+                {
+                  "id": "703659f7-a411-414d-aa77-d3861a39a194",
+                  "text": "In 6-12 months"
+                }
+              ]
+            },
+            {
+              "id": "b9ff8b42-c19f-4c29-977e-0a5eaaf41984",
+              "type": "Radio",
+              "title": "Competing offer received?",
+              "description": "Has the customer already received an offer from a competitor?",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "c780a948-ab37-458a-91f4-1f64c5536bdb",
+                  "text": "Yes"
+                },
+                {
+                  "id": "8955ab23-434a-4b0c-a7dd-402f6f300529",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "3a610b58-00e9-4a9f-8250-dfde30075803",
+              "type": "Freetext",
+              "title": "Other customer wishes",
+              "description": "**<mark>Note all other customer wishes here</mark>**",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            }
+          ]
+        },
+        {
+          "name": "PV: Building and scaffolding",
+          "textColor": "#ffffff",
+          "backgroundColor": "#92d050",
+          "items": [
+            {
+              "id": "6d9e0476-771e-44d3-85ce-acdcaf314f5e",
+              "type": "Title",
+              "title": "Building"
+            },
+            {
+              "id": "e38f2040-5ad2-462f-8bc6-6a44b1dc9762",
+              "type": "Radio",
+              "title": "Is the building listed (heritage protection)?",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "b6059c47-9dd4-471a-9147-57167d690e28",
+                  "text": "Yes"
+                },
+                {
+                  "id": "5f14b66f-ab89-4d37-acaa-bddc0666d4fd",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "f2e029d6-2700-460b-b79b-1c1789c52e39",
+              "type": "Radio",
+              "title": "Ownership",
+              "description": "Does the customer own the building?",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "bb8e651a-8ac4-492d-8c14-71aaee98c515",
+                  "text": "Owner and primary residence"
+                },
+                {
+                  "id": "a7c2f8ea-6665-4148-bb26-4c4ce0510efa",
+                  "text": "Owner only"
+                },
+                {
+                  "id": "a97dc845-42f4-45a1-9a3d-0d02a33f0a4d",
+                  "text": "Not the owner"
+                }
+              ]
+            },
+            {
+              "id": "aab954c2-fdb2-41b5-8880-6efe16b6f01b",
+              "type": "Title",
+              "title": "Scaffolding"
+            },
+            {
+              "id": "bd6aa2b7-d067-4bd8-8f8b-f002d9411e13",
+              "type": "Radio",
+              "title": "Can scaffolding be put up?",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "72cf61ad-64b0-4b5b-bdcb-c8d599cfcc67",
+                  "text": "Yes"
+                },
+                {
+                  "id": "bcb32ab1-d9a1-43c3-a7cf-13c175d5e192",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "b3d365c5-3e1b-44f1-a790-d3f8cb089a81",
+              "type": "Image",
+              "title": "Scaffolding area",
+              "description": "Take a photo of the area where the scaffolding will stand",
+              "parts": [
+                {
+                  "id": "806a352f-7026-44bc-9101-d8dc8f9bd449",
+                  "title": "Scaffolding area on every side of the house that needs it",
+                  "description": "Scaffolding areas",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "c492d8da-7a50-4054-b0ee-6a3420847abf",
+              "type": "Freetext",
+              "title": "More information about the building",
+              "description": "Note any other relevant information about the building here",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "e0d8bd3b-0d3e-4a17-b804-9d4e11145ecd",
+              "type": "Signature",
+              "required": true,
+              "locksSegment": true,
+              "title": "Consultant's signature",
+              "description": "I hereby confirm that the information collected above is correct and complete.",
+              "signingPersonType": "User"
+            }
+          ]
+        },
+        {
+          "name": "PV: Roof planning",
+          "textColor": "#ffffff",
+          "backgroundColor": "#92d050",
+          "items": [
+            {
+              "id": "54c4e982-9268-4c1c-b3c8-3cf930817023",
+              "type": "Title",
+              "title": "Roof planning"
+            },
+            {
+              "id": "1aa2942f-cf3c-4dbc-bd41-354d75390a11",
+              "type": "Image",
+              "title": "Photos of the roof surfaces",
+              "description": "Please document the roof surfaces with photos here. If you have drone photos, upload them here.",
+              "parts": [
+                {
+                  "id": "842e9534-7f80-452a-b4af-4f8159b44e9a",
+                  "title": "Roof surfaces to cover",
+                  "description": "",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                },
+                {
+                  "id": "c917b002-098d-4a22-bc66-b1846b33a641",
+                  "title": "Roof surfaces not to cover",
+                  "description": "",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "faf31360-166e-49e0-b2e1-0448c2138fc5",
+              "type": "Freetext",
+              "title": "Roof pitch",
+              "description": "What is the roof pitch?",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "d9a11fbf-48f0-41ce-a06a-4ff3ad12a64b",
+              "type": "Radio",
+              "title": "Tile type",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "1b6d6905-c58b-4505-88e7-330c4eeaa753",
+                  "text": "Beaver tail"
+                },
+                {
+                  "id": "ea5661bf-9d8d-4c3f-b413-17b628a47bdf",
+                  "text": "Flat tile"
+                },
+                {
+                  "id": "002aefcd-8cca-4587-98d2-43b3e3318e6a",
+                  "text": "Pantile"
+                },
+                {
+                  "id": "60547455-9b00-432e-81f4-38548958e783",
+                  "text": "Frankfurt pan tile"
+                },
+                {
+                  "id": "ffd2bb0f-a95b-4646-9773-2b72075e369d",
+                  "text": "Other"
+                }
+              ]
+            },
+            {
+              "id": "8386b490-4831-4fd2-b8b1-2b2029872d15",
+              "type": "Image",
+              "title": "Photo of a roof tile",
+              "description": "Take a close-up photo of a roof tile so its type can be identified.",
+              "parts": [
+                {
+                  "id": "a21f5534-2048-4635-9a47-4786677b58da",
+                  "title": "Roof tile",
+                  "description": "Roof tile",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "b14c6c6c-7d71-40de-8909-6c2b4ff99954",
+              "type": "Signature",
+              "required": true,
+              "locksSegment": true,
+              "title": "Consultant's signature",
+              "description": "I hereby confirm that the information documented above is correct.",
+              "signingPersonType": "User"
+            }
+          ]
+        },
+        {
+          "name": "PV: Meter cabinet",
+          "textColor": "#ffffff",
+          "backgroundColor": "#92d050",
+          "items": [
+            {
+              "id": "9b1143a1-f60c-4c6a-8344-c20a9f6817ee",
+              "type": "Image",
+              "title": "Photos of the meter cabinet",
+              "description": "Take photos of the open meter cabinet",
+              "parts": [
+                {
+                  "id": "fc1b7bf0-dd6a-4ac6-9c5e-d78966699ce5",
+                  "title": "Open meter cabinet",
+                  "description": "",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "9e18fc3f-02f8-4064-bc94-9179ee9393de",
+              "type": "Radio",
+              "title": "Meter cabinet replacement",
+              "description": "Does the meter cabinet need replacing?",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "b174a574-ffc1-40ec-9b8d-82e9fa590dd1",
+                  "text": "Yes"
+                },
+                {
+                  "id": "bdde3552-a080-4c8b-a9b9-3a5f892b9e06",
+                  "text": "No"
+                },
+                {
+                  "id": "d9a266f2-2f5e-451f-abf5-cf68bcb8cda5",
+                  "text": "Not sure"
+                }
+              ]
+            },
+            {
+              "id": "adf45a2f-3f33-4c4f-a737-c1ea25e40034",
+              "type": "Freetext",
+              "title": "Meter cabinet number",
+              "description": "What is the meter cabinet's number?",
+              "required": true,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "68c09b71-848e-4ce9-aa6e-0ef8574accba",
+              "type": "Signature",
+              "required": true,
+              "locksSegment": true,
+              "title": "Consultant's signature",
+              "description": "I hereby confirm that the information documented above is correct.",
+              "signingPersonType": "User"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heat pump",
+      "textColor": "#ffffff",
+      "backgroundColor": "#425889",
+      "segments": [
+        {
+          "name": "HP: Basic planning information",
+          "textColor": "#ffffff",
+          "backgroundColor": "#425889",
+          "items": [
+            {
+              "id": "b4da743f-5a00-4b3f-b8d5-2a2760ad8a3a",
+              "type": "Checkbox",
+              "title": "How is hot water supplied?",
+              "description": "",
+              "parts": [
+                {
+                  "id": "9bf40ee2-5231-49c2-af35-8b44eccbd5eb",
+                  "text": "Hot water storage tank",
+                  "required": false
+                },
+                {
+                  "id": "827fc899-04bc-45eb-856c-1256b88c168c",
+                  "text": "Instantaneous water heater",
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "1de0a7b5-efbc-484b-8b99-b7894753754a",
+              "type": "Radio",
+              "title": "Is there a solar thermal system?",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "1e25cf27-ece9-4fd2-9654-33b056c08c90",
+                  "text": "Yes"
+                },
+                {
+                  "id": "7c454444-86a4-4995-8aac-2abdaa94133a",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "4a8e978c-35ba-49ef-b311-dc0b423a03d7",
+              "type": "Image",
+              "title": "Photos of the solar thermal system",
+              "description": "Photograph the solar thermal collectors from outside.",
+              "parts": [
+                {
+                  "id": "755742a1-44b7-4967-87e8-8d4a28a44bd9",
+                  "title": "Solar thermal system, outside view",
+                  "description": "Solar thermal system",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "aeea755f-d220-41f8-9175-f22d35fbc349",
+              "type": "Freetext",
+              "title": "More information about the hot water",
+              "description": "Is there anything else relevant about the hot water supply?",
+              "required": true,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "b410e00a-2258-4c9b-b1a6-9a1f691150fe",
+              "type": "Signature",
+              "required": true,
+              "locksSegment": true,
+              "title": "Signature",
+              "description": "I hereby confirm that the information documented above is correct.",
+              "signingPersonType": "User"
+            }
+          ]
+        },
+        {
+          "name": "HP: Indoor technical feasibility",
+          "textColor": "#ffffff",
+          "backgroundColor": "#425889",
+          "items": [
+            {
+              "id": "3257fcff-0b5e-4cf9-bbd8-db16f39c98f0",
+              "type": "Title",
+              "title": "Current heating system"
+            },
+            {
+              "id": "1c1070c9-1532-4fcd-bc3c-a12f0ea383b0",
+              "type": "Image",
+              "title": "Photos of the current heating system",
+              "description": "We need photos of the current heating system and its nameplate.",
+              "parts": [
+                {
+                  "id": "a154952f-5a94-4b6b-b528-904b8e5683f7",
+                  "title": "Current heating system",
+                  "description": "Current heating system",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                },
+                {
+                  "id": "02baa8c8-cfca-40e3-a872-f7e2c1b1221e",
+                  "title": "Nameplate of the current heating system",
+                  "description": "Nameplate",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "a27c83b2-f861-45c3-a251-e1bae3dd7211",
+              "type": "Title",
+              "title": "New heat pump"
+            },
+            {
+              "id": "4de79312-09c1-4786-af04-56ff91d32a12",
+              "type": "Freetext",
+              "title": "What are the dimensions of the narrowest and lowest passage on the way to the room where the new heat pump's indoor unit will stand?",
+              "description": "<mark>These measurements are especially important to make sure the planned heat pump and the storage tank fit into the boiler room and can be carried there.</mark>",
+              "required": true,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "7715652d-e2de-475b-9653-781ce74620f3",
+              "type": "Image",
+              "title": "Location of the new heat pump's indoor unit",
+              "description": "Document where the new heat pump will stand",
+              "parts": [
+                {
+                  "id": "30ec4aa4-f3d4-4958-adc6-c342358069c9",
+                  "title": "Location of the heat pump indoor unit",
+                  "description": "Indoor unit location",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "409f7ad8-414c-4014-9461-a28450eae8d7",
+              "type": "Image",
+              "title": "Wall penetration, inside",
+              "description": "Document the planned wall penetration from the boiler room to the outside",
+              "parts": [
+                {
+                  "id": "7f133743-6191-4ac3-8edb-3cdb1310937b",
+                  "title": "Wall penetration, inside",
+                  "description": "Wall penetration, inside",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "f2efc498-c270-4a19-8943-9f390c5c98c6",
+              "type": "Freetext",
+              "title": "Anything else noticeable",
+              "description": "Document any other important information about the boiler room here",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "44085697-ac56-4715-9bed-c58b9f3d4d1e",
+              "type": "Signature",
+              "required": true,
+              "locksSegment": false,
+              "title": "Signature",
+              "description": "I hereby confirm that the information documented above is correct.",
+              "signingPersonType": "Customer"
+            },
+            {
+              "id": "11344ad3-ca3c-4a8e-b027-a62e2f5d6549",
+              "type": "Signature",
+              "required": true,
+              "locksSegment": true,
+              "title": "Signature",
+              "description": "I hereby confirm that the information documented above is correct.",
+              "signingPersonType": "User"
+            }
+          ]
+        },
+        {
+          "name": "HP: Outdoor technical feasibility",
+          "textColor": "#ffffff",
+          "backgroundColor": "#425889",
+          "items": [
+            {
+              "id": "aaa8f15f-fa0b-41ec-bb58-486e92a2e8d9",
+              "type": "Image",
+              "title": "Heat pump location outdoors",
+              "description": "Document where the new heat pump's outdoor unit will stand",
+              "parts": [
+                {
+                  "id": "1d850399-40ad-4972-ac1e-cdada9ff973c",
+                  "title": "Location, showing some of the surroundings",
+                  "description": "Outdoor unit location",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "5dd345d5-89fc-4db5-a60c-31599a7fdf5c",
+              "type": "Image",
+              "title": "Wall penetration, outside",
+              "description": "Document where the core hole will be drilled from outside",
+              "parts": [
+                {
+                  "id": "401c890e-5d90-461d-98ee-d9b7073abbb9",
+                  "title": "Wall penetration, outside",
+                  "description": "",
+                  "allowedAttachmentType": "Image",
+                  "maxAttachments": 10,
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "a2aa5384-bca5-49f5-8528-3055955fa440",
+              "type": "Radio",
+              "title": "How far is the heat pump's location from neighbouring buildings?",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "379a3c84-5d7d-4abf-a19c-02dd003c7669",
+                  "text": "Detached (> 50 m)"
+                },
+                {
+                  "id": "2e520f79-7946-4b9f-84f2-a71b61f57381",
+                  "text": "20-50 m"
+                },
+                {
+                  "id": "0fd29168-7a9e-402f-ad51-bdda3d772d14",
+                  "text": "10-20 m"
+                },
+                {
+                  "id": "47566c1b-17c6-4817-9bdc-70113588cc01",
+                  "text": "5-10 m"
+                },
+                {
+                  "id": "4039a434-bbc9-4785-9ec3-6a8913f91df2",
+                  "text": "< 5 m"
+                }
+              ]
+            },
+            {
+              "id": "ba7ef50f-a44a-41ce-8ed4-09bac0bfbce0",
+              "type": "Freetext",
+              "title": "More information about the outdoor area",
+              "description": "Note any other important information for planning the heat pump's outdoor installation",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "a49dbd1c-c3b1-4a27-a88f-fb47e616b0e3",
+              "type": "Signature",
+              "required": true,
+              "locksSegment": true,
+              "title": "Consultant's signature",
+              "description": "I hereby confirm that the information documented above is correct.",
+              "signingPersonType": "User"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Step 1 - Grid operator registration",
+      "textColor": "#ffffff",
+      "backgroundColor": "#7b2465",
+      "segments": [
+        {
+          "name": "PV system",
+          "textColor": "#ffffff",
+          "backgroundColor": "#7b2465",
+          "items": [
+            {
+              "id": "0cd22119-acce-4175-841a-9a01997a0500",
+              "type": "Title",
+              "title": "General customer data"
+            },
+            {
+              "id": "04111cdb-40ae-4417-a193-33ded8e28e7d",
+              "type": "Freetext",
+              "title": "Customer's date of birth",
+              "description": "",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "5b22bc4f-0c46-4db2-acca-80a4c1ad48a5",
+              "type": "Radio",
+              "title": "Option for reduced grid fees (§ 14a EnWG)",
+              "description": "",
+              "required": false,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "38985898-169d-44b2-8b58-20e571e8765e",
+                  "text": "Module 1"
+                },
+                {
+                  "id": "303e6ca1-269a-4c8b-a0d2-3cf55b167453",
+                  "text": "Module 2"
+                }
+              ]
+            },
+            {
+              "id": "f44ea8c2-194d-4f0a-acb8-e9c93513b6d4",
+              "type": "Radio",
+              "title": "Connection to the control box",
+              "description": "",
+              "required": false,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "a2bdbdd8-31aa-43d3-9d95-1c9412c535f2",
+                  "text": "EEBUS (digital)"
+                },
+                {
+                  "id": "f5fbe32f-b053-41ca-9b65-2ae73c2d4a97",
+                  "text": "Relay contact"
+                }
+              ]
+            },
+            {
+              "id": "0c08e347-ba0f-481b-875a-622e45450818",
+              "type": "Radio",
+              "title": "Existing PV system (incl. balcony solar)",
+              "description": "",
+              "required": false,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "3ce3e0ff-d955-4e79-ab40-d9734e8a7678",
+                  "text": "Yes"
+                },
+                {
+                  "id": "92e943e4-8bda-4f45-8e41-292590318975",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "f730f804-c238-4e42-aa2e-a58745297225",
+              "type": "Freetext",
+              "title": "Details of the existing system (kWp, inverter type, year installed)",
+              "description": "",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "9b4a7f2b-882a-49b8-a213-734b40c58089",
+              "type": "Title",
+              "title": "Meter information"
+            },
+            {
+              "id": "02312763-1094-45f4-89a8-7df62a843f2e",
+              "type": "Freetext",
+              "title": "Meter number",
+              "description": "",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "28e68255-1c6f-4cec-93a1-f13444060f26",
+              "type": "Freetext",
+              "title": "Meter location",
+              "description": "",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "4e92c68d-178d-421d-bfe0-e730784e6feb",
+              "type": "Freetext",
+              "title": "If meters are merged: both meter numbers",
+              "description": "",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "95a7efc3-2acd-4307-a42a-d973f618f6bc",
+              "type": "Radio",
+              "title": "Property type",
+              "description": "",
+              "required": false,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "a26318e2-382e-40e9-a795-680e89ef7f04",
+                  "text": "Single-family house"
+                },
+                {
+                  "id": "7f4c2afe-bac1-475f-a962-c83c527afdd3",
+                  "text": "Multi-family house"
+                },
+                {
+                  "id": "5472fc6a-2c0f-441e-8319-a7ab6582d7f6",
+                  "text": "Semi-detached house"
+                },
+                {
+                  "id": "4bd52b21-ab41-4dae-9ce6-25793740d9a7",
+                  "text": "Apartment"
+                },
+                {
+                  "id": "915c1008-589f-413c-ad74-5098613179aa",
+                  "text": "Barn"
+                },
+                {
+                  "id": "a66bbb7f-c321-4d4f-b87b-91af87e2967f",
+                  "text": "Garage"
+                },
+                {
+                  "id": "765694f3-3b0a-4837-a9ba-0072bafc8275",
+                  "text": "Carport"
+                }
+              ]
+            },
+            {
+              "id": "bbb6898c-dffd-44d9-8e06-a42e5643d9de",
+              "type": "Radio",
+              "title": "Meters need merging?",
+              "description": "",
+              "required": false,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "b80281f3-482d-4baa-8ea5-0c14f78bcadc",
+                  "text": "Yes"
+                },
+                {
+                  "id": "7a6cd366-e365-4625-8d57-0d5083ed54fd",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "c72e7218-9c14-4299-84a9-f85a80aee8dc",
+              "type": "Radio",
+              "title": "Meter change needed?",
+              "description": "",
+              "required": false,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "79565e30-ddba-4d23-8c30-919750cdd168",
+                  "text": "Yes"
+                },
+                {
+                  "id": "97a6ed5b-9310-45e7-adcd-2d22728acfac",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "7d8b632d-b31f-43bc-a553-3d4cc6a8373a",
+              "type": "Title",
+              "title": "Planning documentation"
+            },
+            {
+              "id": "2ad2c496-2915-4a9b-99fe-a4a36e7eb981",
+              "type": "Description",
+              "title": "Please take good photos and follow the instructions",
+              "description": "Please make sure every photo shows the relevant information. This avoids follow-up questions and keeps the process as lean as possible."
+            },
+            {
+              "id": "2541a74d-d6fb-4c29-b866-1a159bdac688",
+              "type": "Image",
+              "title": "Photo of meter 1.8.0 (readable meter number and reading)",
+              "description": "Take a clear photo of the meter number and the current 1.8.0 reading (consumption).",
+              "parts": [
+                {
+                  "id": "99f5a523-c637-4204-a0f9-2b7cf5a1cb3f",
+                  "title": "Meter 1.8.0 (readable meter number and reading)",
+                  "description": "",
+                  "allowedAttachmentType": "Both",
+                  "maxAttachments": 10,
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "05b94107-b12a-45c5-9682-a538d7f8a6e4",
+              "type": "Image",
+              "title": "Photo of meter 2.8.0 (readable meter number and reading)",
+              "description": "If present, photograph the meter number and the 2.8.0 reading (feed-in).",
+              "parts": [
+                {
+                  "id": "c7fb337b-54fe-4fa1-80a9-39bf2db2740b",
+                  "title": "Meter 2.8.0",
+                  "description": "",
+                  "allowedAttachmentType": "Both",
+                  "maxAttachments": 10,
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "2dd18f63-5bfd-474b-81d0-f7a8f4ebc287",
+              "type": "Image",
+              "title": "Photo of the service connection box",
+              "description": "Photograph the closed service connection box. The PV system sticker must be visible.",
+              "parts": [
+                {
+                  "id": "d9ccf6b2-9ec7-43bb-b41a-c7a26471bcd0",
+                  "title": "Service connection box",
+                  "description": "",
+                  "allowedAttachmentType": "Both",
+                  "maxAttachments": 10,
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "c53e0089-f574-4d16-87e6-12e4046ac946",
+              "type": "Image",
+              "title": "Photo or file of the power of attorney",
+              "description": "Including IBAN, BIC, bank and account holder",
+              "parts": [
+                {
+                  "id": "e5d8e8bc-9bca-4106-be3b-8424e5bce0f4",
+                  "title": "Power of attorney",
+                  "description": "",
+                  "allowedAttachmentType": "Both",
+                  "maxAttachments": 10,
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "148134d0-069e-402e-8098-3799af32c279",
+              "type": "Checkbox",
+              "title": "Photo quality check",
+              "description": "",
+              "parts": [
+                {
+                  "id": "9fa05e6f-ab61-4f8f-9e70-1aede7b1439a",
+                  "text": "No distracting reflections",
+                  "required": false
+                },
+                {
+                  "id": "35835be6-be60-4433-9ec5-3ddcecf98151",
+                  "text": "Correct brightness (adjust the brightness settings)",
+                  "required": false
+                },
+                {
+                  "id": "3e7dea0b-fe56-4e28-ade2-544ad842e264",
+                  "text": "No fingers, shadows or other objects in the picture",
+                  "required": false
+                },
+                {
+                  "id": "5285d876-f281-4c9c-b3be-25b1d48851c6",
+                  "text": "Important areas photographed from different angles",
+                  "required": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Step 1 - Grid operator registration",
+      "textColor": "#ffffff",
+      "backgroundColor": "#ff7a00",
+      "segments": [
+        {
+          "name": "Heat pump",
+          "textColor": "#ffffff",
+          "backgroundColor": "#ff7a00",
+          "items": [
+            {
+              "id": "ff94736e-8f53-46a4-b484-4981b0d814fc",
+              "type": "Title",
+              "title": "General customer data"
+            },
+            {
+              "id": "6e3005da-1499-4a57-91de-79d6f15719b5",
+              "type": "Freetext",
+              "title": "Customer's date of birth",
+              "description": "",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "493519fa-c6eb-463f-bc3b-1585317f8716",
+              "type": "Radio",
+              "title": "Option for reduced grid fees (§ 14a EnWG)",
+              "description": "",
+              "required": false,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "9e12a18f-4a87-439c-832d-68523f0de05f",
+                  "text": "Module 1"
+                },
+                {
+                  "id": "2b0ef577-7e97-4563-b8be-2189e36221ac",
+                  "text": "Module 2"
+                }
+              ]
+            },
+            {
+              "id": "562091a5-de37-4c4a-93a9-500f85b53a52",
+              "type": "Radio",
+              "title": "Connection to the control box",
+              "description": "",
+              "required": false,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "73415cdb-b550-4a6c-b08d-eb00c9551c05",
+                  "text": "EEBUS (digital)"
+                },
+                {
+                  "id": "7443579d-68df-4ac1-8c02-c115758950b0",
+                  "text": "Relay contact"
+                }
+              ]
+            },
+            {
+              "id": "a4976c54-3acf-4545-bdd5-340a898ace12",
+              "type": "Title",
+              "title": "Meter information"
+            },
+            {
+              "id": "8d990f28-3dc4-43fc-9476-e34b06c5bb4f",
+              "type": "Freetext",
+              "title": "Meter number",
+              "description": "",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "56a5c6e3-8b48-4181-9015-1ba7b54b6282",
+              "type": "Freetext",
+              "title": "Meter location",
+              "description": "",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "3f99f655-a4fe-4fc8-87d0-411c9d5083c7",
+              "type": "Radio",
+              "title": "Apply for a meter?",
+              "description": "",
+              "required": false,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "842e1eb2-935a-4d8d-a7dc-3c08de25def3",
+                  "text": "Yes"
+                },
+                {
+                  "id": "5770760e-0531-43c7-93b8-356842e7e52e",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "03bf624b-ef18-4439-8973-f7f7cfefa634",
+              "type": "Title",
+              "title": "Planning documentation"
+            },
+            {
+              "id": "1e1366bf-11d6-4a42-8936-7b01a40ae257",
+              "type": "Description",
+              "title": "Please take good photos and follow the instructions",
+              "description": "Please make sure every photo shows the relevant information. This avoids follow-up questions and keeps the process as lean as possible."
+            },
+            {
+              "id": "8725cdfd-dd2a-4a6f-8de6-a927291132ab",
+              "type": "Image",
+              "title": "Photo of meter 1.8.0 (readable meter number and reading)",
+              "description": "Take a clear photo of the meter number and the current 1.8.0 reading (consumption).",
+              "parts": [
+                {
+                  "id": "c2cc9f8f-e808-45d9-aae5-762d7e284408",
+                  "title": "Meter 1.8.0 (readable meter number and reading)",
+                  "description": "",
+                  "allowedAttachmentType": "Both",
+                  "maxAttachments": 10,
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "ddae4772-80e2-452f-b0a7-d32d8fc084e9",
+              "type": "Image",
+              "title": "Photo or file of the power of attorney",
+              "description": "Including IBAN, BIC, bank and account holder",
+              "parts": [
+                {
+                  "id": "90b82921-6619-43ba-a147-0b9f91d87485",
+                  "title": "Power of attorney",
+                  "description": "",
+                  "allowedAttachmentType": "Both",
+                  "maxAttachments": 10,
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "025b3032-678d-4113-828c-ac733e37f1cf",
+              "type": "Checkbox",
+              "title": "Photo quality check",
+              "description": "",
+              "parts": [
+                {
+                  "id": "8e265141-9379-4d7f-9483-1a8643034c63",
+                  "text": "No distracting reflections",
+                  "required": false
+                },
+                {
+                  "id": "8ed0718b-6f99-4a57-8aec-2f66ed9cc929",
+                  "text": "Correct brightness (adjust the brightness settings)",
+                  "required": false
+                },
+                {
+                  "id": "8e5ad284-dca6-4635-8efe-b923d2448222",
+                  "text": "No fingers, shadows or other objects in the picture",
+                  "required": false
+                },
+                {
+                  "id": "8f369a04-5f66-48b9-8057-c1a2df69dd73",
+                  "text": "Important areas photographed from different angles",
+                  "required": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
