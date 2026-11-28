@@ -1,4 +1,6 @@
-# Site Visit Copilot
+# GridCheck
+
+*The site visit copilot for Reonic installers.*
 
 Reonic track, Big Berlin Hack 2026. Upload a site visit's **meeting transcript** and **photos**, pick the **checklist type**, and the app fills the Reonic checklist for you:
 - each answer comes with its evidence (photo or transcript quote);

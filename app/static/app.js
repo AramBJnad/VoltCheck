@@ -1,4 +1,4 @@
-/* Site Visit Copilot: engineer UI. Plain JavaScript, no build step. */
+/* GridCheck: engineer UI. Plain JavaScript, no build step. */
 "use strict";
 
 const $ = (s, r = document) => r.querySelector(s);
