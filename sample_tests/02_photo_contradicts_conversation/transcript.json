@@ -1,0 +1,75 @@
+{
+  "meetingName": "First appointment - heat pump (Schulz)",
+  "segments": [
+    {
+      "timeSeconds": 3.1,
+      "speaker": "Speaker 1",
+      "text": "Hello Mr. Schulz. Today it's mainly about the heat pump, right?"
+    },
+    {
+      "timeSeconds": 6.8,
+      "speaker": "Speaker 2",
+      "text": "Yes. Heat pump first. Solar maybe later."
+    },
+    {
+      "timeSeconds": 14.0,
+      "speaker": "Speaker 1",
+      "text": "What kind of tiles do you have on the roof?"
+    },
+    {
+      "timeSeconds": 16.9,
+      "speaker": "Speaker 2",
+      "text": "Red clay pantiles. The old kind."
+    },
+    {
+      "timeSeconds": 22.5,
+      "speaker": "Speaker 1",
+      "text": "And is there anything on the roof already, solar thermal or PV?"
+    },
+    {
+      "timeSeconds": 25.8,
+      "speaker": "Speaker 2",
+      "text": "No, nothing on the roof."
+    },
+    {
+      "timeSeconds": 31.0,
+      "speaker": "Speaker 1",
+      "text": "How do you get hot water?"
+    },
+    {
+      "timeSeconds": 33.6,
+      "speaker": "Speaker 2",
+      "text": "From the tank in the basement. And in the guest bathroom there's a small electric heater under the sink."
+    },
+    {
+      "timeSeconds": 95.4,
+      "speaker": "Speaker 1",
+      "text": "I've taken a few photos of the roof and the guest bathroom."
+    },
+    {
+      "timeSeconds": 180.2,
+      "speaker": "Speaker 1",
+      "text": "Outside: the unit would stand here by the front walkway."
+    },
+    {
+      "timeSeconds": 184.9,
+      "speaker": "Speaker 2",
+      "text": "The neighbours are quite close on this side."
+    },
+    {
+      "timeSeconds": 189.0,
+      "speaker": "Speaker 1",
+      "text": "Let me measure. Three fifty to their wall."
+    },
+    {
+      "timeSeconds": 194.3,
+      "speaker": "Speaker 2",
+      "text": "That close?"
+    },
+    {
+      "timeSeconds": 197.6,
+      "speaker": "Speaker 1",
+      "text": "Three point five metres. I'll note it for the planners, they check the noise."
+    }
+  ]
+}

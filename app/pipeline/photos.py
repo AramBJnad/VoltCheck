@@ -13,7 +13,10 @@ from ..config import settings
 from ..gemini.client import generate_json
 from .ingest import model_image
 
-ASSIGN_MIN = 0.5
+ASSIGN_MIN = 0.6     # a photo goes into a slot only with at least this confidence ...
+ASSIGN_DELTA = 0.2   # ... and only if it is within this distance of the photo's best slot
+OBS_MIN = 0.5
+NEGATIVE = re.compile(r"^(no|none|nothing|absent|unknown|n/?a|not|without|0)\b", re.I)
 CATEGORIES = [
     "roof", "roof_tile", "meter_cabinet", "meter", "service_connection_box", "heating_system", "nameplate",
     "hot_water_tank", "indoor_location", "wall_penetration_inside", "wall_penetration_outside", "outdoor_location",
@@ -77,7 +80,8 @@ def prompt(slots: list[dict], facts: list[dict], hint: str = "") -> str:
 4. readings: copy text exactly as printed (meter number, 1.8.0 / 2.8.0 readings, heating nameplate make,
    year, power). Empty string if not visible or not readable.
 5. observations: facts this photo shows for the questions below. Use the option wording when options exist.
-   Only what is clearly visible; give a confidence.
+   Only what is clearly visible; give a confidence. Never report that something is absent ("No", "none"): a
+   photo shows only part of the site. Never estimate distances, property type, ownership, timing or wishes.
 {fact_lines or '- none'}
 6. riskCues: risks visible in the photo. corrugated_fibre_cement = corrugated fibre cement roof sheets (may contain
    asbestos). screw_fuses, wooden_board, no_free_meter_space, old_meter_cabinet = outdated meter cabinet.
@@ -120,7 +124,11 @@ def _clean(res: dict, slot_ids: set[str], fact_keys: set[str]) -> dict:
     res["slotCandidates"] = [c for c in res.get("slotCandidates", []) if c.get("partId") in slot_ids or c.get("partId") == "none"]
     for c in res["slotCandidates"]:
         c["confidence"] = max(0.0, min(1.0, float(c.get("confidence") or 0)))
-    res["observations"] = [o for o in res.get("observations", []) if o.get("factKey") in fact_keys | {"other"}]
+    # A photo shows only part of the site: drop absence claims ("No", "none", "not visible") and weak guesses.
+    res["observations"] = [o for o in res.get("observations", [])
+                           if o.get("factKey") in fact_keys | {"other"}
+                           and not NEGATIVE.match(str(o.get("value", "")).strip())
+                           and float(o.get("confidence") or 0) >= OBS_MIN]
     res["riskCues"] = [c for c in res.get("riskCues", []) if c in RISK_CUES]
     q = res.get("quality") or {}
     res["quality"] = {k: bool(q.get(k)) for k in ("blurry", "reflection", "tooDark", "obstruction")} | {"notes": q.get("notes", "")}
@@ -179,10 +187,12 @@ def assign_slots(photo_uploads: list[dict], triage: dict, slots: list[dict]) -> 
     allowed = {s["id"]: s["allowed"] in IMAGE_OK for s in slots}
     for u in photo_uploads:
         res = triage.get(u["id"]) or {}
-        for c in res.get("slotCandidates", []):
-            pid = c.get("partId")
-            if pid in by_slot and allowed[pid] and c.get("confidence", 0) >= ASSIGN_MIN:
-                by_slot[pid].append((c["confidence"], u["id"]))
+        cands = [c for c in res.get("slotCandidates", []) if c.get("partId") in by_slot and allowed[c["partId"]]]
+        best = max([c.get("confidence", 0) for c in cands] or [0])
+        for c in cands:
+            conf = c.get("confidence", 0)
+            if c.get("fromRequest") or (conf >= ASSIGN_MIN and conf >= best - ASSIGN_DELTA):
+                by_slot[c["partId"]].append((conf, u["id"]))
     out = {}
     for s in slots:
         ranked = sorted(by_slot[s["id"]], key=lambda x: -x[0])[: s["max"]]

@@ -1,0 +1,195 @@
+{
+  "name": "Installation handover (sample)",
+  "type": "h360Installation",
+  "blocks": [
+    {
+      "name": "Installation",
+      "textColor": "#ffffff",
+      "backgroundColor": "#425889",
+      "segments": [
+        {
+          "name": "Planned system",
+          "textColor": "#ffffff",
+          "backgroundColor": "#425889",
+          "items": [
+            {
+              "id": "ad1025ee-592c-58bd-81b6-ac888307cd58",
+              "type": "PlannedLayout",
+              "title": "Planned roof layout",
+              "itemsToShow": [
+                "Roof",
+                "PanelArea",
+                "Chimney",
+                "Window",
+                "HeatPump"
+              ]
+            },
+            {
+              "id": "1ef69454-f8cc-598c-b49c-7ca7fd0898f1",
+              "type": "ComponentList",
+              "title": "Planned components",
+              "itemsToShow": [
+                "AirHeatpump",
+                "IndoorUnitAirHeatpump",
+                "WarmwaterStorage",
+                "Wallbox"
+              ]
+            },
+            {
+              "id": "0ea69d8f-a884-57f9-bfe9-a175aeb8fd65",
+              "type": "Datasheets",
+              "title": "Datasheets and warranties",
+              "datasheetItemsToShow": [
+                "AirHeatpump",
+                "Wallbox"
+              ],
+              "warrantyItemsToShow": [
+                "AirHeatpump"
+              ],
+              "instructionItemsToShow": [
+                "Wallbox"
+              ]
+            },
+            {
+              "id": "98509792-cc71-5733-b854-a4bc857b8512",
+              "type": "CircuitPlan",
+              "title": "Circuit diagram"
+            }
+          ]
+        },
+        {
+          "name": "Installation documentation",
+          "textColor": "#ffffff",
+          "backgroundColor": "#425889",
+          "items": [
+            {
+              "id": "2db7184f-43dd-5a51-9b7a-5d1a40f1266d",
+              "type": "Description",
+              "title": "Document the finished work",
+              "description": "Take clear photos of every finished component."
+            },
+            {
+              "id": "cbb7f0d5-6596-5c48-927c-538af429b8e5",
+              "type": "Image",
+              "title": "New meter cabinet",
+              "description": "Open, with the new meter installed",
+              "parts": [
+                {
+                  "id": "b76caeda-07d1-5b18-ba4d-d1906750d7e7",
+                  "title": "New meter cabinet, open",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            },
+            {
+              "id": "8ef1efbf-710f-5b8d-8c52-11bd3d6fa73d",
+              "type": "Image",
+              "title": "Outdoor unit location",
+              "description": "",
+              "parts": [
+                {
+                  "id": "fb4a2912-ae2e-5d06-ac0a-723c564bdb69",
+                  "title": "Outdoor unit on its foundation",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            },
+            {
+              "id": "c4baad92-02ac-5a04-8f80-e38ba7ebc2c5",
+              "type": "Image",
+              "title": "Wall penetration, outside",
+              "description": "Sealed core hole",
+              "parts": [
+                {
+                  "id": "832cedf0-ab09-5142-8a3f-42ba4224caeb",
+                  "title": "Sealed wall penetration",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            },
+            {
+              "id": "70b2620c-0f45-534e-8d9b-15b3e6ed36b8",
+              "type": "Image",
+              "title": "Wallbox",
+              "description": "",
+              "parts": [
+                {
+                  "id": "fc46df1b-b3c9-5992-84f5-d1c955153a1f",
+                  "title": "Installed wallbox",
+                  "description": "",
+                  "required": false,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            },
+            {
+              "id": "cb9283d1-b313-5b58-ba61-ed4e2b9b36b1",
+              "type": "Checkbox",
+              "title": "Installation completed",
+              "description": "",
+              "parts": [
+                {
+                  "id": "79c494b3-c810-5513-a66f-d7bc624c21d3",
+                  "text": "Outdoor unit mounted and connected",
+                  "required": true
+                },
+                {
+                  "id": "15d8c7f4-e280-5081-80b0-d26dd1c81075",
+                  "text": "Wall penetration sealed",
+                  "required": true
+                },
+                {
+                  "id": "04b1e84a-1b8b-5a36-971c-d0f1c27c0994",
+                  "text": "New meter cabinet installed",
+                  "required": true
+                },
+                {
+                  "id": "67bb951c-4832-5004-a3d4-a466196e93dc",
+                  "text": "Wallbox installed and tested",
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "047f1fae-b6ba-5f16-8753-95fb459e381f",
+              "type": "Freetext",
+              "title": "Deviations from the plan",
+              "description": "Anything installed differently than planned",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "9900ed0d-18df-5c8b-9b56-47c09fcfc2c1",
+              "type": "Signature",
+              "required": true,
+              "locksSegment": false,
+              "title": "Customer's signature",
+              "description": "I hereby confirm that the information documented above is correct.",
+              "signingPersonType": "Customer"
+            },
+            {
+              "id": "4b226947-b3bf-5908-9011-af9e59832878",
+              "type": "Signature",
+              "required": true,
+              "locksSegment": true,
+              "title": "Installer's signature",
+              "description": "I hereby confirm that the information documented above is correct.",
+              "signingPersonType": "User"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

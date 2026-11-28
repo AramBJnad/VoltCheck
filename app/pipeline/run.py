@@ -119,7 +119,8 @@ def _run(visit_id: str) -> None:
         )
         s5, fill_errors = fill.fill_all(
             compiled, canon, reg, assignment, photo_uploads, context,
-            on_progress=lambda n, tot: stage(f"Filling the checklist ({n}/{tot} segments)", 0.65 + 0.25 * n / max(tot, 1)))
+            on_progress=lambda n, tot: stage(f"Filling the checklist ({n}/{tot} segments)", 0.65 + 0.25 * n / max(tot, 1)),
+            triage=triage)
         errors += fill_errors
         gaps = fill.manifest_gaps(analyses, assignment)
 

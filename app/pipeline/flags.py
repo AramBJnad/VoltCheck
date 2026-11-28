@@ -10,7 +10,7 @@ RULES = [
      {"screw_fuses", "wooden_board", "no_free_meter_space", "old_meter_cabinet"}),
     ("neighbour_distance", "high", "Heat pump outdoor unit is less than 5 m from a neighbouring building: check noise rules.",
      {"outdoor_unit_close_to_neighbour"}),
-    ("main_fuse", "medium", "Main fuse rating not visible (service connection box closed). Needed for heat pump and wallbox sizing.",
+    ("main_fuse", "medium", "Main fuse rating not readable (box closed or label not legible). Needed for heat pump and wallbox sizing.",
      {"main_fuse_not_visible"}),
     ("no_tank", "medium", "No hot water tank seen: a heat pump usually needs a new tank.", {"no_hot_water_tank"}),
     ("access", "medium", "Access to the installation room is narrow or low: check that the indoor unit and tank fit.",

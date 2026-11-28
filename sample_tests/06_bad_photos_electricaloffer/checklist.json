@@ -1,0 +1,169 @@
+{
+  "name": "Electrical check (sample)",
+  "type": "electricalOffer",
+  "blocks": [
+    {
+      "name": "Electrical installation",
+      "textColor": "#ffffff",
+      "backgroundColor": "#ff7a00",
+      "segments": [
+        {
+          "name": "Meter and main fuse",
+          "textColor": "#ffffff",
+          "backgroundColor": "#ff7a00",
+          "items": [
+            {
+              "id": "8178fd55-d0c1-5c62-8d57-30d6a02e8a94",
+              "type": "Image",
+              "title": "Meter cabinet",
+              "description": "Open meter cabinet, whole cabinet in the picture",
+              "parts": [
+                {
+                  "id": "dd1522cd-9f6c-5cd0-8d88-c7e79ac332f6",
+                  "title": "Open meter cabinet",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            },
+            {
+              "id": "a59a6589-1263-5694-9294-100701200fb9",
+              "type": "Image",
+              "title": "Meter display",
+              "description": "Readable meter number and 1.8.0 reading",
+              "parts": [
+                {
+                  "id": "babde1f6-52c1-516d-acea-b275dcfc1233",
+                  "title": "Meter display",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            },
+            {
+              "id": "b8975ac6-d75a-51b1-91b7-bed149661644",
+              "type": "Image",
+              "title": "Service connection box",
+              "description": "Main fuse rating must be readable",
+              "parts": [
+                {
+                  "id": "cb2f9e15-2d58-531a-9e88-057d6c681764",
+                  "title": "Service connection box",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            },
+            {
+              "id": "ec5bfd1a-397d-51ae-bd5d-a9b1e3784001",
+              "type": "Image",
+              "title": "House from the street",
+              "description": "",
+              "parts": [
+                {
+                  "id": "42952680-bb3f-530a-8c7e-5b51213bd967",
+                  "title": "Front of the house",
+                  "description": "",
+                  "required": false,
+                  "maxAttachments": 3,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            },
+            {
+              "id": "48463a91-c363-5097-93b2-e983d8e1e4fd",
+              "type": "Radio",
+              "title": "Main fuse rating",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "a016c10a-2488-5300-8684-fc380c88c96f",
+                  "text": "3 x 35 A"
+                },
+                {
+                  "id": "151e2a7b-fb2b-5706-bcf7-c26c445a78fb",
+                  "text": "3 x 50 A"
+                },
+                {
+                  "id": "e505a1e9-a079-5222-81a2-bc26aee770e7",
+                  "text": "3 x 63 A"
+                },
+                {
+                  "id": "b3e9dfa1-47a3-5d92-b834-9699ccf127b7",
+                  "text": "Other"
+                }
+              ]
+            },
+            {
+              "id": "77bd7854-859f-5166-be37-38452e2dd991",
+              "type": "Radio",
+              "title": "Meter type",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "5e48d659-c323-59f2-99ff-0f1b36225853",
+                  "text": "Ferraris (disc)"
+                },
+                {
+                  "id": "17637f8a-fadf-5018-b46a-cfe5078f8e60",
+                  "text": "Digital"
+                },
+                {
+                  "id": "b334e5ed-53ae-5858-acd7-c88d9d661340",
+                  "text": "Smart meter"
+                }
+              ]
+            },
+            {
+              "id": "93dd5a46-67bf-5c10-b94b-a6c530d6b423",
+              "type": "Checkbox",
+              "title": "Photo quality check",
+              "description": "",
+              "parts": [
+                {
+                  "id": "93a92d66-ed36-5ec6-86fe-274f0d2215b4",
+                  "text": "No distracting reflections",
+                  "required": false
+                },
+                {
+                  "id": "dee2e20b-f2c1-5277-bab1-037349dcb1f8",
+                  "text": "Correct brightness (adjust the brightness settings)",
+                  "required": false
+                },
+                {
+                  "id": "5bb529fc-e1b8-54d9-aed6-a7438e45e050",
+                  "text": "No fingers, shadows or other objects in the picture",
+                  "required": false
+                },
+                {
+                  "id": "7ffaf376-b861-563c-ac10-0a8eeb6cceea",
+                  "text": "Important areas photographed from different angles",
+                  "required": false
+                }
+              ]
+            },
+            {
+              "id": "32ff4157-7589-5a1c-92e3-9477b97ad6d8",
+              "type": "Freetext",
+              "title": "Notes",
+              "description": "",
+              "required": false,
+              "rows": 2,
+              "isSingleLine": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
