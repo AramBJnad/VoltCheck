@@ -2,7 +2,7 @@
 
 - Structured output: every call sends a JSON Schema (`response_json_schema`), so answers that must be a
   checklist part id are constrained to an `enum` of the template's own ids.
-- Results are cached in SQLite by (stage, model, prompt, schema, image hashes), so re-runs only pay for
+- Results are cached in ClickHouse by (stage, model, prompt, schema, image hashes), so re-runs only pay for
   what changed.
 - On an error the call is retried once, then repeated with MODEL_FALLBACK.
 - GEMINI_MOCK=true skips Gemini entirely; callers provide a `mock` function that builds a result.
