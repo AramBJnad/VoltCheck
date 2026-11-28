@@ -1,0 +1,310 @@
+{
+  "name": "Commercial site visit (sample)",
+  "type": "b360Offer",
+  "blocks": [
+    {
+      "name": "Commercial PV",
+      "textColor": "#ffffff",
+      "backgroundColor": "#92d050",
+      "segments": [
+        {
+          "name": "Site and existing systems",
+          "textColor": "#ffffff",
+          "backgroundColor": "#92d050",
+          "items": [
+            {
+              "id": "b36e932c-90b4-59da-9b46-8ce102849077",
+              "type": "Title",
+              "title": "Existing systems"
+            },
+            {
+              "id": "959e938c-51e2-55a7-a633-7f1664c4cef5",
+              "type": "Radio",
+              "title": "Is there an existing wallbox?",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "6bdfe92a-c993-52be-b4be-cb51aab5b719",
+                  "text": "Yes"
+                },
+                {
+                  "id": "33a40b03-3a0f-5847-9c90-2b57d389f83f",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "da2da0c8-25f2-5a31-88b0-f0f9084e0199",
+              "type": "Image",
+              "title": "Existing wallbox",
+              "description": "Photograph the existing wallbox and its label.",
+              "parts": [
+                {
+                  "id": "aabb9154-667a-5b18-b3cc-a70c1c22103b",
+                  "title": "Existing wallbox",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                }
+              ],
+              "conditionalAction": {
+                "action": "show",
+                "condition": {
+                  "type": "partFilled",
+                  "filled": true,
+                  "itemId": "959e938c-51e2-55a7-a633-7f1664c4cef5",
+                  "partId": "6bdfe92a-c993-52be-b4be-cb51aab5b719"
+                }
+              }
+            },
+            {
+              "id": "b534895f-8fcf-5a03-87cc-d40ce80ec614",
+              "type": "Radio",
+              "title": "Is there an existing solar thermal system?",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "a9e224fb-fd16-56e2-af5e-055d644edd3c",
+                  "text": "Yes"
+                },
+                {
+                  "id": "3a13b322-632f-5757-bb61-1456989cb39e",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "f3e79d40-31e3-50b3-9b09-e5793dab99df",
+              "type": "Image",
+              "title": "Solar thermal collectors",
+              "description": "Photograph the collectors from outside.",
+              "parts": [
+                {
+                  "id": "552ac2e5-76ff-5b0c-8ae1-438b1b5f8263",
+                  "title": "Solar thermal collectors",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                }
+              ],
+              "conditionalAction": {
+                "action": "hide",
+                "condition": {
+                  "type": "partFilled",
+                  "filled": true,
+                  "itemId": "b534895f-8fcf-5a03-87cc-d40ce80ec614",
+                  "partId": "3a13b322-632f-5757-bb61-1456989cb39e"
+                }
+              }
+            },
+            {
+              "id": "290119de-7650-512d-a18b-8c08a8a02fb9",
+              "type": "Radio",
+              "title": "Is a battery storage wanted?",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "f6836210-dc51-592f-8d17-d09c109543a6",
+                  "text": "Yes"
+                },
+                {
+                  "id": "2f644acc-47cd-5e33-8a86-f75ae21ddedb",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "46b08cab-1f6a-561c-b327-0699986dd6e9",
+              "type": "Freetext",
+              "title": "Notes on the site",
+              "description": "Anything else relevant for planning",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            },
+            {
+              "id": "0be44392-f4d6-5f94-b495-8ec07f786634",
+              "type": "Signature",
+              "required": true,
+              "locksSegment": true,
+              "title": "Consultant's signature",
+              "description": "I hereby confirm that the information documented above is correct.",
+              "signingPersonType": "User"
+            }
+          ]
+        },
+        {
+          "name": "Roof",
+          "textColor": "#ffffff",
+          "backgroundColor": "#92d050",
+          "items": [
+            {
+              "id": "223d5dbe-8526-529e-9353-475a24fe6aa0",
+              "type": "Radio",
+              "title": "Roof covering",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "110add45-864d-5427-9c4c-739365f8d334",
+                  "text": "Concrete pan tiles"
+                },
+                {
+                  "id": "40c9b76a-f4b4-5621-a221-6e097ffe4ec8",
+                  "text": "Clay tiles"
+                },
+                {
+                  "id": "04232730-e4dd-5add-a34a-19ece8853449",
+                  "text": "Corrugated fibre cement"
+                },
+                {
+                  "id": "a0f1119b-2c53-5deb-a617-a87b7ef7e4e1",
+                  "text": "Flat roof with gravel ballast"
+                },
+                {
+                  "id": "1f1f42a5-d2ef-50e2-b8c1-0adc46973a90",
+                  "text": "Other"
+                }
+              ]
+            },
+            {
+              "id": "81c5d50a-6836-5796-832e-e96a67112ae4",
+              "type": "Image",
+              "title": "Roof overview",
+              "description": "Overview of the roof areas for PV",
+              "parts": [
+                {
+                  "id": "1784ef5a-96f6-5a7f-9444-bfb014aaec38",
+                  "title": "Roof overview",
+                  "description": "Drone or high viewpoint",
+                  "required": true,
+                  "maxAttachments": 10,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            },
+            {
+              "id": "fa6d482f-849b-5ea7-821f-b901093eac92",
+              "type": "Freetext",
+              "title": "Roof obstacles",
+              "description": "Vents, hatches, parapets, shading",
+              "required": false,
+              "rows": 2,
+              "isSingleLine": false
+            }
+          ]
+        },
+        {
+          "name": "Electrical",
+          "textColor": "#ffffff",
+          "backgroundColor": "#92d050",
+          "items": [
+            {
+              "id": "786ba8ea-6cc3-5c4e-8c1c-fcaabd3d2756",
+              "type": "Image",
+              "title": "Meter cabinet",
+              "description": "Open meter cabinet",
+              "parts": [
+                {
+                  "id": "3053022b-8b79-5085-a122-aeddd8a001d1",
+                  "title": "Open meter cabinet",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                },
+                {
+                  "id": "1e51edd5-9875-593a-a82a-6e2a2122b652",
+                  "title": "Service connection box",
+                  "description": "",
+                  "required": false,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Both"
+                }
+              ]
+            },
+            {
+              "id": "574ca985-529a-502f-b252-e1081015a80e",
+              "type": "Radio",
+              "title": "Meter cabinet replacement",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "81ae0eeb-c1cd-578e-99ba-26d2684d14d7",
+                  "text": "Yes"
+                },
+                {
+                  "id": "a6d2d38a-7159-5ef2-b557-a21d0e9348fb",
+                  "text": "No"
+                },
+                {
+                  "id": "89a14216-87b1-5e4f-b4b0-dcedbbcaf99d",
+                  "text": "Not sure"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Battery storage",
+      "textColor": "#ffffff",
+      "backgroundColor": "#425889",
+      "segments": [
+        {
+          "name": "Battery planning",
+          "textColor": "#ffffff",
+          "backgroundColor": "#425889",
+          "items": [
+            {
+              "id": "dd5bb34d-33f5-53ca-a878-35ecdd6ea5e7",
+              "type": "Freetext",
+              "title": "Planned battery location",
+              "description": "",
+              "required": true,
+              "rows": 2,
+              "isSingleLine": false
+            },
+            {
+              "id": "9fae2b51-47a8-51fe-b1f6-128e20e45d5a",
+              "type": "Image",
+              "title": "Battery location",
+              "description": "",
+              "parts": [
+                {
+                  "id": "787e69ca-32c5-5384-979a-0ea740795aae",
+                  "title": "Battery location",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditionalAction": {
+        "action": "show",
+        "condition": {
+          "type": "partFilled",
+          "filled": true,
+          "itemId": "290119de-7650-512d-a18b-8c08a8a02fb9",
+          "partId": "f6836210-dc51-592f-8d17-d09c109543a6"
+        }
+      }
+    }
+  ]
+}

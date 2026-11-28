@@ -1,4 +1,4 @@
-/* Site Visit Copilot: engineer UI. Plain JavaScript, no build step. */
+/* VoltCheck: engineer UI. Plain JavaScript, no build step. */
 "use strict";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -425,6 +425,7 @@ function photoCard(p) {
   return `<div class="photo ${p.assignedTo.length ? "" : "unassigned"}"><img src="${thumb(p.id)}" alt="${esc(p.filename)}" data-photo="${p.id}">
     <div class="body"><b>${esc(p.filename)}</b>${p.kind === "homeowner_photo" ? `<span class="chip s-needs_human">from homeowner</span>` : ""}
       <span class="muted">${esc(t.category || "")}${t.secondLook ? " · second look" : ""}</span>
+      ${t.enhanced ? `<span class="chip ${t.enhanced.ai ? "s-conflict" : "s-needs_human"}" title="${esc(t.enhanced.method)}">read from ${t.enhanced.ai ? "AI-enhanced" : "sharpened"} copy</span>` : ""}
       ${t.error ? `<span class="chip s-missing">${esc(t.error.slice(0, 80))}</span>` : `<span>${esc(t.caption || "")}</span>`}
       ${bad.length ? `<span class="chip s-conflict">${bad.join(", ")}</span>` : ""}
       ${(t.riskCues || []).length ? `<span class="chip l-high">${esc(t.riskCues.join(", "))}</span>` : ""}
@@ -490,7 +491,10 @@ function showPhoto(id) {
   const p = (V.output && V.output.raw.photos.find((x) => x.id === id)) || { filename: photoName(id), triage: {} };
   const t = p.triage || {};
   const r = Object.entries(t.readings || {}).map(([k, v]) => `${k}: ${v}`).join(" · ");
-  openModal(`<h3>${esc(p.filename)}</h3><img src="${thumb(id, "full")}" alt="${esc(p.filename)}">
+  const enh = t.enhanced ? `<h4>Enhanced copy (${esc(t.enhanced.method)})</h4>
+    <img src="${thumb(id, "enhanced")}" alt="Enhanced copy of ${esc(p.filename)}">
+    ${t.enhanced.ai ? `<div class="notice">Made by an AI image model. Check numbers and labels against the original above.</div>` : ""}` : "";
+  openModal(`<h3>${esc(p.filename)}</h3><img src="${thumb(id, "full")}" alt="${esc(p.filename)}">${enh}
     <div>${esc(t.caption || "")}</div>${r ? `<div class="mono">${esc(r)}</div>` : ""}
     ${(t.observations || []).length ? `<ul>${t.observations.map((o) => `<li>${esc(o.factKey)}: ${esc(o.value)} (${Math.round(o.confidence * 100)}%)</li>`).join("")}</ul>` : ""}`);
 }

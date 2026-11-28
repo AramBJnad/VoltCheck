@@ -1,4 +1,6 @@
-# Site Visit Copilot
+# VoltCheck
+
+*The site visit copilot for Reonic installers.*
 
 Reonic track, Big Berlin Hack 2026. Upload a site visit's **meeting transcript** and **photos**, pick the **checklist type**, and the app fills the Reonic checklist for you:
 - each answer comes with its evidence (photo or transcript quote);
@@ -74,8 +76,10 @@ You can add more photos or transcripts to a visit at any time ("Add photos" / "A
 |---|---|---|
 | `GEMINI_API_KEY` | – | Your Gemini API key |
 | `GEMINI_MOCK` | `false` | `true` runs without Gemini. Photos are sorted by file name only and transcripts aren't read. For trying the UI |
-| `MODEL_TRIAGE` | `gemini-4-hydrogen` | Photo sorting, quality check, meter/nameplate reading |
-| `MODEL_SECOND_LOOK` | `gemini-4-argon` | Second look at critical or unclear photos (meter cabinet, roof, nameplate) |
+| `MODEL_TRIAGE` | `gemini-4-carbon` | Photo sorting, quality check, meter/nameplate reading (strongest model for every photo) |
+| `MODEL_SECOND_LOOK` | `gemini-4-carbon` | Full-resolution second look at critical or unclear photos (meter cabinet, roof, nameplate) |
+| `PHOTO_ENHANCER` | `gemini` | Blurry photos are flagged and an enhanced copy is read again. `gemini` = AI restoration (falls back to `pillow`), `pillow` = sharpening in code, `off` = flag only |
+| `MODEL_ENHANCER` | `gemini-3-pro-image` | Image model used by `PHOTO_ENHANCER=gemini` |
 | `MODEL_TRANSCRIPT` | `gemini-4-argon` | Reads the transcript: speakers, scope, facts, announced photos |
 | `MODEL_FILL` | `gemini-4-argon` | Maps the evidence onto each segment's items |
 | `MODEL_COMPILER` | `gemini-4-carbon` | Once per template: groups duplicate questions, decides who can answer what |
@@ -99,7 +103,7 @@ The full design is in [ARCHITECTURE.md](ARCHITECTURE.md). In short: separate ste
 |---|---|---|
 | S0 Intake | Validates the template against `checklist.types.ts` (including the rules in its comments) and the transcript format. Removes photo location data | `app/pipeline/ingest.py`, `app/checklist/model.py` |
 | S1 Compile | Flattens the template into tasks: Radio item, Checkbox part, Image slot, Freetext item. Gemini groups duplicate questions and marks who can answer each one (cached per template) | `app/checklist/compile.py`, `app/pipeline/canonical.py` |
-| S2 Photos | One call per photo: category, quality, readings, risk cues, which slots it fits. Code assigns slots, respecting `maxAttachments` and `allowedAttachmentType` | `app/pipeline/photos.py` |
+| S2 Photos | One call per photo: category, quality, readings, risk cues, which slots it fits. Code assigns slots, respecting `maxAttachments` and `allowedAttachmentType`. Blurry photos are enhanced and read again; the original stays flagged, and readings from an AI-enhanced copy are marked as unverified | `app/pipeline/photos.py`, `app/pipeline/enhance.py` |
 | S3 Transcript | Speaker roles (played-back media is ignored), scope, facts with their kind (estimate, measurement, …), photos announced during the visit. Code drops any fact whose quote isn't in the transcript | `app/pipeline/transcript.py` |
 | S4+S5 Fill | Per segment, Gemini maps evidence onto each item's own options. Option ids are an enum, so it **can't invent an option**. Code applies the fusion rules: a measurement beats an estimate, a later statement beats an earlier one, a photo vs. the conversation becomes a **conflict** | `app/pipeline/fill.py` |
 | S6 Status | Show/hide conditions, task status, segment completion, signature locks. Code only, as in `checklist.types.ts` | `app/checklist/engine.py` |

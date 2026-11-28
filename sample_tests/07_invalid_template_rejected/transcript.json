@@ -1,0 +1,20 @@
+{
+  "meetingName": "Phone request - electrical check (Novak)",
+  "segments": [
+    {
+      "timeSeconds": 2.0,
+      "speaker": "Speaker 1",
+      "text": "Hello, this is about the electrical check you requested."
+    },
+    {
+      "timeSeconds": 6.4,
+      "speaker": "Speaker 2",
+      "text": "Yes, we might want a heat pump later and want to know if the electrics are okay."
+    },
+    {
+      "timeSeconds": 14.9,
+      "speaker": "Speaker 1",
+      "text": "Can you send photos of your meter cabinet? Then we'll plan the visit."
+    }
+  ]
+}

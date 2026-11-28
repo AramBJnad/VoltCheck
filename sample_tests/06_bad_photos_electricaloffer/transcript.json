@@ -1,0 +1,40 @@
+{
+  "meetingName": "Electrical check (Yilmaz)",
+  "segments": [
+    {
+      "timeSeconds": 4.2,
+      "speaker": "Speaker 1",
+      "text": "Mr. Yilmaz, I'll take a few photos of the electrics."
+    },
+    {
+      "timeSeconds": 40.0,
+      "speaker": "Speaker 1",
+      "text": "Meter cabinet: very old, wooden board, screw fuses. The flash is reflecting, sorry."
+    },
+    {
+      "timeSeconds": 52.3,
+      "speaker": "Speaker 1",
+      "text": "The meter is a digital one, eBZ. The display is hard to read with the glare."
+    },
+    {
+      "timeSeconds": 75.8,
+      "speaker": "Speaker 1",
+      "text": "The house connection box is in the dark corner by the ladder. It's closed, I can't see the fuse rating."
+    },
+    {
+      "timeSeconds": 84.1,
+      "speaker": "Speaker 2",
+      "text": "Should I open it?"
+    },
+    {
+      "timeSeconds": 85.9,
+      "speaker": "Speaker 1",
+      "text": "No, that's sealed by the grid operator. We'll ask them."
+    },
+    {
+      "timeSeconds": 130.0,
+      "speaker": "Speaker 1",
+      "text": "And one of the house from the street. Oh, my finger was in it."
+    }
+  ]
+}

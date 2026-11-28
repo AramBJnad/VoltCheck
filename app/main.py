@@ -15,11 +15,12 @@ from .checklist.compile import compile_checklist
 from .checklist.model import CHECKLIST_PARENT_TYPES, Checklist, parse_checklist
 from .config import EXAMPLE_TEMPLATE, settings
 from .pipeline import run as runner
+from .pipeline.enhance import enhanced_path
 from .pipeline.ingest import IngestError, store_photo, store_transcript
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 STATIC = Path(__file__).parent / "static"
-app = FastAPI(title="Site Visit Copilot")
+app = FastAPI(title="VoltCheck")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -62,7 +63,8 @@ def meta():
         "mock": settings.mock, "geminiReady": settings.gemini_ready,
         "models": {"triage": settings.model_triage, "secondLook": settings.model_second_look, "transcript": settings.model_transcript,
                    "fill": settings.model_fill, "compiler": settings.model_compiler, "requests": settings.model_requests,
-                   "fallback": settings.model_fallback},
+                   "fallback": settings.model_fallback, "enhancer": settings.model_enhancer},
+        "photoEnhancer": settings.photo_enhancer,
     }
 
 
@@ -345,6 +347,11 @@ def photo(visit_id: str, upload_id: str, size: str = "thumb"):
     p = Path(u["path"])
     if size == "thumb":
         p = p.with_name(p.stem + ".thumb.jpg")
+    elif size == "enhanced":
+        e = enhanced_path(u)
+        if not e:
+            _err(404, "This photo has no enhanced copy.")
+        p = e
     return FileResponse(p, media_type="image/jpeg")
 
 

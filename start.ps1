@@ -1,4 +1,4 @@
-# Site Visit Copilot: one-step start on Windows.
+# VoltCheck: one-step start on Windows.
 # Creates the Python environment on first run, installs dependencies, checks .env, starts the server
 # and opens the app in your browser. Stop it with Ctrl+C.
 $ErrorActionPreference = "Stop"
@@ -62,6 +62,6 @@ if (-not $envVars["GEMINI_API_KEY"] -and -not $mock) {
 $hostName = if ($envVars["HOST"]) { $envVars["HOST"] } else { "127.0.0.1" }
 $port = if ($envVars["PORT"]) { $envVars["PORT"] } else { "8000" }
 $url = "http://$($hostName):$port"
-Write-Step "Starting Site Visit Copilot at $url  (Ctrl+C to stop)"
+Write-Step "Starting VoltCheck at $url  (Ctrl+C to stop)"
 Start-Job -ScriptBlock { param($u) Start-Sleep -Seconds 3; Start-Process $u } -ArgumentList $url | Out-Null
 & $venvPy -m uvicorn app.main:app --host $hostName --port $port

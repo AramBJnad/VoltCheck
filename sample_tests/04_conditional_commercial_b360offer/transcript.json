@@ -1,0 +1,60 @@
+{
+  "meetingName": "Site visit - bakery building (Meier GmbH)",
+  "segments": [
+    {
+      "timeSeconds": 2.5,
+      "speaker": "Speaker 1",
+      "text": "Good morning, Mr. Meier. We're looking at PV for the bakery building."
+    },
+    {
+      "timeSeconds": 7.9,
+      "speaker": "Speaker 2",
+      "text": "Yes. The flat roof over the production hall is free."
+    },
+    {
+      "timeSeconds": 15.0,
+      "speaker": "Speaker 1",
+      "text": "Do you already have a wallbox?"
+    },
+    {
+      "timeSeconds": 17.2,
+      "speaker": "Speaker 2",
+      "text": "Yes, one in the garage for the delivery van."
+    },
+    {
+      "timeSeconds": 21.8,
+      "speaker": "Speaker 1",
+      "text": "I'll take a picture of it. And any solar thermal on the roof?"
+    },
+    {
+      "timeSeconds": 25.0,
+      "speaker": "Speaker 2",
+      "text": "No, none."
+    },
+    {
+      "timeSeconds": 29.6,
+      "speaker": "Speaker 1",
+      "text": "Would you want a battery storage?"
+    },
+    {
+      "timeSeconds": 32.1,
+      "speaker": "Speaker 2",
+      "text": "No battery. We use the power during the day anyway, the ovens run from four in the morning."
+    },
+    {
+      "timeSeconds": 90.4,
+      "speaker": "Speaker 1",
+      "text": "The roof: flat, gravel ballast, a parapet all around, a vent pipe and a roof hatch. I've got a photo."
+    },
+    {
+      "timeSeconds": 150.7,
+      "speaker": "Speaker 1",
+      "text": "Meter cabinet is fairly new, white, digital meter. Does it have to be replaced? No, that one stays."
+    },
+    {
+      "timeSeconds": 158.3,
+      "speaker": "Speaker 1",
+      "text": "And the house connection box, I'll photograph that as well."
+    }
+  ]
+}

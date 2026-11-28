@@ -1,0 +1,160 @@
+{
+  "meetingName": "First appointment - PV and heat pump (Wagner)",
+  "segments": [
+    {
+      "timeSeconds": 4.0,
+      "speaker": "Speaker 1",
+      "text": "Good morning, Mrs. Wagner. I'm here for the solar and the heat pump."
+    },
+    {
+      "timeSeconds": 8.5,
+      "speaker": "Speaker 2",
+      "text": "Morning. Come in. We want both, PV and a heat pump. And a battery, if it makes sense."
+    },
+    {
+      "timeSeconds": 15.2,
+      "speaker": "Speaker 1",
+      "text": "Is it your house, and you live here yourselves?"
+    },
+    {
+      "timeSeconds": 18.0,
+      "speaker": "Speaker 2",
+      "text": "Yes, we bought it in 2003 and we live here. Not listed or anything."
+    },
+    {
+      "timeSeconds": 24.6,
+      "speaker": "Speaker 1",
+      "text": "And when would you like it done?"
+    },
+    {
+      "timeSeconds": 27.1,
+      "speaker": "Speaker 2",
+      "text": "As soon as possible, really. The boiler is twenty years old."
+    },
+    {
+      "timeSeconds": 33.0,
+      "speaker": "Speaker 1",
+      "text": "How big a system are you imagining?"
+    },
+    {
+      "timeSeconds": 36.4,
+      "speaker": "Speaker 2",
+      "text": "Something like eight kilowatt peak. We don't need the whole roof."
+    },
+    {
+      "timeSeconds": 42.9,
+      "speaker": "Speaker 1",
+      "text": "Do you want an energy manager, so the heat pump runs on solar power when it can?"
+    },
+    {
+      "timeSeconds": 47.3,
+      "speaker": "Speaker 2",
+      "text": "Yes, definitely."
+    },
+    {
+      "timeSeconds": 51.0,
+      "speaker": "Speaker 1",
+      "text": "Have you had another offer already?"
+    },
+    {
+      "timeSeconds": 53.8,
+      "speaker": "Speaker 2",
+      "text": "No, you're the first."
+    },
+    {
+      "timeSeconds": 120.4,
+      "speaker": "Speaker 1",
+      "text": "Let's look at the roof. The main roof is concrete Frankfurt pan tiles, I see. Let me get a close-up."
+    },
+    {
+      "timeSeconds": 131.2,
+      "speaker": "Speaker 2",
+      "text": "And the garage? The roof over there is those grey corrugated sheets, from the seventies."
+    },
+    {
+      "timeSeconds": 138.9,
+      "speaker": "Speaker 1",
+      "text": "Corrugated fibre cement from the seventies can contain asbestos. We leave that roof out. I'll photograph it."
+    },
+    {
+      "timeSeconds": 150.3,
+      "speaker": "Speaker 1",
+      "text": "Pitch on the main roof, I'd say thirty-five degrees. Scaffolding fits on both sides, there's a paved path."
+    },
+    {
+      "timeSeconds": 240.0,
+      "speaker": "Speaker 1",
+      "text": "Where's your meter cabinet?"
+    },
+    {
+      "timeSeconds": 243.5,
+      "speaker": "Speaker 2",
+      "text": "Basement, by the stairs."
+    },
+    {
+      "timeSeconds": 250.1,
+      "speaker": "Speaker 1",
+      "text": "Okay. That's an old one: wooden board, screw-in fuses, and two meters. No free space. It has to be replaced."
+    },
+    {
+      "timeSeconds": 262.7,
+      "speaker": "Speaker 2",
+      "text": "Two meters? Ah, the second one is the old granny flat."
+    },
+    {
+      "timeSeconds": 268.4,
+      "speaker": "Speaker 1",
+      "text": "Then we merge them into one. Let me photograph the cabinet and the meter display."
+    },
+    {
+      "timeSeconds": 330.0,
+      "speaker": "Speaker 1",
+      "text": "This is the heating. Gas boiler on the wall, and the hot water comes from that tank next to it?"
+    },
+    {
+      "timeSeconds": 336.2,
+      "speaker": "Speaker 2",
+      "text": "Yes, about a hundred and fifty litres."
+    },
+    {
+      "timeSeconds": 341.9,
+      "speaker": "Speaker 1",
+      "text": "Photo of the boiler. The new indoor unit would go here, where the boiler hangs now."
+    },
+    {
+      "timeSeconds": 352.0,
+      "speaker": "Speaker 1",
+      "text": "The door down here is eighty wide, ceiling two twenty. That's fine for the indoor unit."
+    },
+    {
+      "timeSeconds": 420.0,
+      "speaker": "Speaker 1",
+      "text": "Outside: I'd put the outdoor unit here on the lawn. I've marked the foundation with four stakes."
+    },
+    {
+      "timeSeconds": 431.6,
+      "speaker": "Speaker 2",
+      "text": "How far is the neighbour?"
+    },
+    {
+      "timeSeconds": 434.0,
+      "speaker": "Speaker 1",
+      "text": "Let me measure. Twelve metres to their house. No problem."
+    },
+    {
+      "timeSeconds": 445.2,
+      "speaker": "Speaker 1",
+      "text": "Last thing: for the grid operator I need the meter number. One E S Y, one one six one, five five three two one zero."
+    },
+    {
+      "timeSeconds": 470.8,
+      "speaker": "Speaker 1",
+      "text": "And reduced grid fees: module one, the flat discount, keeps it simple."
+    },
+    {
+      "timeSeconds": 474.5,
+      "speaker": "Speaker 2",
+      "text": "Module one, yes."
+    }
+  ]
+}

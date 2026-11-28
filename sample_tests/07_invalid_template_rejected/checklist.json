@@ -1,0 +1,76 @@
+{
+  "type": "electricalRequest",
+  "blocks": [
+    {
+      "name": "Request",
+      "textColor": "#ffffff",
+      "backgroundColor": "#7b2465",
+      "segments": [
+        {
+          "name": "Request data",
+          "textColor": "#ffffff",
+          "backgroundColor": "#7b2465",
+          "items": [
+            {
+              "id": "86c87ad7-dd5a-5e22-a201-b1920735c377",
+              "type": "Image",
+              "title": "Heating room",
+              "description": "",
+              "parts": [
+                {
+                  "id": "8209256f-11ec-59ff-91f7-1ac3a2a78c56",
+                  "title": "Heating room",
+                  "description": "",
+                  "required": true,
+                  "maxAttachments": 5,
+                  "allowedAttachmentType": "Image"
+                }
+              ],
+              "conditionalAction": {
+                "action": "show",
+                "condition": {
+                  "type": "partFilled",
+                  "filled": true,
+                  "itemId": "625009c8-9d4b-5477-915a-f4ccd520671e",
+                  "partId": "6eb376f7-9094-53ab-8827-35ae9e10ae99"
+                }
+              }
+            },
+            {
+              "id": "625009c8-9d4b-5477-915a-f4ccd520671e",
+              "type": "Radio",
+              "title": "Is a heat pump planned?",
+              "description": "",
+              "required": true,
+              "isDropdown": false,
+              "parts": [
+                {
+                  "id": "6eb376f7-9094-53ab-8827-35ae9e10ae99",
+                  "text": "Yes"
+                },
+                {
+                  "id": "fc839d9b-66f1-5f93-b259-92c81ddabf83",
+                  "text": "No"
+                }
+              ]
+            },
+            {
+              "id": "56803d48-dc48-5c2f-97dc-01aceaad9eeb",
+              "type": "CircuitPlan",
+              "title": "Circuit diagram"
+            },
+            {
+              "id": "bb11488a-ecac-57f9-811f-7ccf892d06ad",
+              "type": "Freetext",
+              "title": "Notes",
+              "description": "",
+              "required": false,
+              "rows": 3,
+              "isSingleLine": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

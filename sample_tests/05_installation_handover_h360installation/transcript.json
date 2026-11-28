@@ -1,0 +1,40 @@
+{
+  "meetingName": "Installation handover - heat pump and wallbox (Becker)",
+  "segments": [
+    {
+      "timeSeconds": 3.0,
+      "speaker": "Speaker 1",
+      "text": "So, Mr. Becker, everything is in. Let me walk you through it."
+    },
+    {
+      "timeSeconds": 9.6,
+      "speaker": "Speaker 1",
+      "text": "The new meter cabinet is installed, white, with the new digital meter. Photo."
+    },
+    {
+      "timeSeconds": 60.2,
+      "speaker": "Speaker 1",
+      "text": "Outside: the foundation area is marked, the concrete comes tomorrow, so the outdoor unit isn't mounted yet."
+    },
+    {
+      "timeSeconds": 68.8,
+      "speaker": "Speaker 2",
+      "text": "So it's not running yet?"
+    },
+    {
+      "timeSeconds": 71.0,
+      "speaker": "Speaker 1",
+      "text": "Not yet. Tomorrow afternoon. And the core hole is marked here below the window; we drill and seal it tomorrow too."
+    },
+    {
+      "timeSeconds": 130.5,
+      "speaker": "Speaker 1",
+      "text": "The wallbox in the garage is installed and tested, eleven kilowatt."
+    },
+    {
+      "timeSeconds": 137.9,
+      "speaker": "Speaker 2",
+      "text": "Good. Then I'll sign tomorrow when everything is done."
+    }
+  ]
+}

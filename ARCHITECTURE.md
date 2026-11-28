@@ -1,4 +1,4 @@
-# Site Visit Copilot: System Architecture
+# VoltCheck: System Architecture
 
 Architecture for the Reonic track app. The engineer uploads a site visit (meeting transcripts and photos), the app fills the chosen checklist with verdicts and evidence, and anything still missing can be requested from the homeowner. Their answers flow back through the same pipeline.
 

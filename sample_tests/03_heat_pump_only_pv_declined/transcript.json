@@ -1,0 +1,95 @@
+{
+  "meetingName": "First appointment - replacing oil heating (Krüger)",
+  "segments": [
+    {
+      "timeSeconds": 5.0,
+      "speaker": "Speaker 1",
+      "text": "Morning, Mrs. Krüger. You want to replace the oil heating with a heat pump?"
+    },
+    {
+      "timeSeconds": 9.4,
+      "speaker": "Speaker 2",
+      "text": "Exactly. Only the heat pump. No solar, we're not interested in PV."
+    },
+    {
+      "timeSeconds": 16.2,
+      "speaker": "Speaker 1",
+      "text": "Understood. Is this your house?"
+    },
+    {
+      "timeSeconds": 18.7,
+      "speaker": "Speaker 2",
+      "text": "Yes, we built it in 1978 and still live here."
+    },
+    {
+      "timeSeconds": 60.3,
+      "speaker": "Speaker 1",
+      "text": "This is the boiler. Oil, floor-standing. The indoor unit would stand right here."
+    },
+    {
+      "timeSeconds": 66.0,
+      "speaker": "Speaker 2",
+      "text": "The tanks are in the next room, two thousand litres."
+    },
+    {
+      "timeSeconds": 71.4,
+      "speaker": "Speaker 1",
+      "text": "The door is seventy-five wide and two metres high. That works."
+    },
+    {
+      "timeSeconds": 130.8,
+      "speaker": "Speaker 1",
+      "text": "Meter cabinet in the hall. That's the original one from 1978, with the old disc meter."
+    },
+    {
+      "timeSeconds": 137.1,
+      "speaker": "Speaker 2",
+      "text": "Does it have to go?"
+    },
+    {
+      "timeSeconds": 139.5,
+      "speaker": "Speaker 1",
+      "text": "Honestly, I can't say. The electrician has to check it. I'll photograph it and the meter."
+    },
+    {
+      "timeSeconds": 150.2,
+      "speaker": "Speaker 1",
+      "text": "And the house connection box below: three times thirty-five amps. Photo of that too."
+    },
+    {
+      "timeSeconds": 210.6,
+      "speaker": "Speaker 1",
+      "text": "Outside, the unit goes at the front, next to the walkway. The core hole comes out below the basement window, I've marked it."
+    },
+    {
+      "timeSeconds": 222.0,
+      "speaker": "Speaker 1",
+      "text": "To the neighbour's window it's four twenty. I measured it."
+    },
+    {
+      "timeSeconds": 226.5,
+      "speaker": "Speaker 2",
+      "text": "Is that enough?"
+    },
+    {
+      "timeSeconds": 228.9,
+      "speaker": "Speaker 1",
+      "text": "It's under five metres, so the planners check the noise. We'll find a solution."
+    },
+    {
+      "timeSeconds": 290.0,
+      "speaker": "Speaker 1",
+      "text": "For the registration: your date of birth?"
+    },
+    {
+      "timeSeconds": 292.4,
+      "speaker": "Speaker 2",
+      "text": "Third of May, nineteen fifty-two."
+    },
+    {
+      "timeSeconds": 296.0,
+      "speaker": "Speaker 1",
+      "text": "Grid fee: one meter, module one. The control box connects digitally, EEBUS."
+    }
+  ]
+}

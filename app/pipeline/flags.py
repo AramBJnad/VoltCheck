@@ -10,7 +10,7 @@ RULES = [
      {"screw_fuses", "wooden_board", "no_free_meter_space", "old_meter_cabinet"}),
     ("neighbour_distance", "high", "Heat pump outdoor unit is less than 5 m from a neighbouring building: check noise rules.",
      {"outdoor_unit_close_to_neighbour"}),
-    ("main_fuse", "medium", "Main fuse rating not visible (service connection box closed). Needed for heat pump and wallbox sizing.",
+    ("main_fuse", "medium", "Main fuse rating not readable (box closed or label not legible). Needed for heat pump and wallbox sizing.",
      {"main_fuse_not_visible"}),
     ("no_tank", "medium", "No hot water tank seen: a heat pump usually needs a new tank.", {"no_hot_water_tank"}),
     ("access", "medium", "Access to the installation room is narrow or low: check that the indoor unit and tank fit.",
@@ -54,6 +54,15 @@ def build(photo_uploads: list[dict], triage: dict, analyses: list[dict], items: 
         t = triage.get(u["id"]) or {}
         q = t.get("quality") or {}
         bad = [k for k in ("blurry", "reflection", "tooDark", "obstruction") if q.get(k)]
+        enh = t.get("enhanced") or {}
+        if q.get("blurry"):
+            how = ("an AI-enhanced copy (check numbers against the original)" if enh.get("ai") else
+                   "a sharpened copy" if enh else "the blurry original (enhancement failed or is off)")
+            flags.append({"id": f"blurry_{u['id']}", "level": "medium" if u["id"] in used else "low",
+                          "text": f"Blurry photo '{u['filename']}': read from {how}. Retake it if the details matter.",
+                          "cues": ["blurry"], "itemIds": [], "evidence": [{"type": "photo", "photoId": u["id"],
+                                                                         "file": u["filename"], "observation": q.get("notes", "")}]})
+            bad = [b for b in bad if b != "blurry"]
         if bad and u["id"] in used:
             flags.append({"id": f"quality_{u['id']}", "level": "low",
                           "text": f"Photo '{u['filename']}' has quality issues ({', '.join(bad)}). Consider retaking it.",

@@ -9,6 +9,7 @@ lists every candidate answer with its evidence ids and basis. Code then decides:
 """
 from __future__ import annotations
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
@@ -85,7 +86,10 @@ def build_evidence(analyses: list[dict], photo_uploads: list[dict], triage: dict
             "line": f"photo '{u['filename']}' ({u['kind'].replace('_', ' ')}): {t.get('category')} - {t.get('caption', '')}"
                     f" | readings: {t.get('readings') or '-'} | quality issues: {', '.join(qbad) or 'none'}"
                     f" | risks: {', '.join(t.get('riskCues', [])) or 'none'}"
-                    f" | in slots: {', '.join(slot_title.get(p, p) for p in assigned_to.get(u['id'], [])) or 'none'}"}
+                    + (" | read from an AI-enhanced copy of a blurry photo: treat readings as unverified"
+                       if (t.get("enhanced") or {}).get("ai") else
+                       (" | read from a sharpened copy of a blurry photo" if t.get("enhanced") else ""))
+                    + f" | in slots: {', '.join(slot_title.get(p, p) for p in assigned_to.get(u['id'], [])) or 'none'}"}
         for j, o in enumerate(t.get("observations", []), 1):
             reg[f"P{i}.{j}"] = {"evidence": {**ev, "observation": f"{o['factKey']}: {o['value']}"}, "basis": "photo",
                                 "factKey": o["factKey"], "value": o["value"], "time": None, "source": u["id"],
@@ -117,7 +121,15 @@ def _item_line(ref: ItemRef, canon: dict, assignment: dict, photo_index: dict) -
 
 
 def _resolve(ref: ItemRef, cands: list[dict], reg: dict) -> dict:
-    """Code decision over the model's candidates."""
+    """Code decision over the model's candidates.
+
+    Each distinct answer is a group. trank = strongest conversation evidence (statement, measurement, ...),
+    photo = backed by a photo. Rules, in order:
+    1. exactly one answer is measured/documented on site -> it wins (measurement beats guesses and photos)
+    2. an answer backed only by photos against one backed only by the conversation -> conflict
+    3. every answer comes from the conversation -> the latest wins, unless it is clearly weaker (2+ steps)
+    4. otherwise the strongest wins if it is 2+ steps stronger, else conflict
+    """
     groups: dict[str, dict] = {}
     for c in cands:
         if ref.item_type == "Freetext":
@@ -129,43 +141,56 @@ def _resolve(ref: ItemRef, cands: list[dict], reg: dict) -> dict:
         else:
             key = ",".join(sorted(c["partIds"]))
             val = {"partIds": sorted(c["partIds"])}
-        evs = c["evidenceIds"]
-        rank = max(RANK.get(reg[e]["basis"], 2) for e in evs)  # the evidence's own kind, not the model's label
-        times = [reg[e]["time"] for e in evs if reg[e]["time"] is not None]
-        g = groups.setdefault(key, {"value": val, "evidenceIds": [], "rank": 0, "time": -1.0, "photo": False,
-                                    "spoken": False, "basis": set()})
-        g["evidenceIds"] += [e for e in evs if e not in g["evidenceIds"]]
-        g["rank"] = max(g["rank"], rank)
-        g["time"] = max([g["time"]] + times)
-        g["photo"] |= any(reg[e]["basis"] == "photo" for e in evs)
-        g["spoken"] |= any(reg[e]["evidence"]["type"] == "transcript" for e in evs)
-        g["basis"] |= {reg[e]["basis"] for e in evs}
+        g = groups.setdefault(key, {"value": val, "evidenceIds": [], "trank": 0, "time": -1.0, "photo": False,
+                                    "basis": set()})
+        for e in c["evidenceIds"]:
+            if e not in g["evidenceIds"]:
+                g["evidenceIds"].append(e)
+            r = reg[e]
+            g["basis"].add(r["basis"])
+            if r["evidence"]["type"] == "photo":
+                g["photo"] = True
+            else:  # the evidence's own kind decides the weight, not the model's label
+                g["trank"] = max(g["trank"], RANK.get(r["basis"], 2))
+                if r["time"] is not None:
+                    g["time"] = max(g["time"], r["time"])
         if ref.item_type == "Freetext" and len(c["text"]) > len(g["value"]["text"]):
             g["value"] = val
+    for g in groups.values():
+        g["spoken"] = g["trank"] > 0
+        g["rank"] = max(g["trank"], RANK["photo"] if g["photo"] else 0)
 
     ordered = sorted(groups.values(), key=lambda g: (g["rank"], g["time"], len(g["evidenceIds"])), reverse=True)
     top = ordered[0]
     status, note = "filled", ""
-    alternatives = ordered[1:]
-    if ref.item_type == "Checkbox" and alternatives:
+    everyone = ordered
+    if ref.item_type == "Checkbox" and len(ordered) > 1:
         # A subset is not a contradiction: keep the most complete answer.
         sets = [set(g["value"]["partIds"]) for g in ordered]
         union = set().union(*sets)
         if any(s == union for s in sets):
             top = next(g for g in ordered if set(g["value"]["partIds"]) == union)
-            alternatives = [g for g in ordered if g is not top and not set(g["value"]["partIds"]) <= union]
-    if alternatives:
-        second = alternatives[0]
-        photo_vs_spoken = (top["photo"] and second["spoken"] and not second["photo"]) or \
-                          (second["photo"] and top["spoken"] and not top["photo"])
-        if photo_vs_spoken:
-            status, note = "conflict", "Photo and conversation disagree."
-        elif top["rank"] - second["rank"] >= 2:
+            everyone = [top] + [g for g in ordered if g is not top and not set(g["value"]["partIds"]) <= union]
+    if len(everyone) > 1:
+        measured = [g for g in everyone if g["trank"] >= RANK["measurement"]]
+        photo_only = [g for g in everyone if g["photo"] and not g["spoken"]]
+        spoken_only = [g for g in everyone if g["spoken"] and not g["photo"]]
+        if len(measured) == 1:
+            top, note = measured[0], "Resolved: measured or documented on site."
+        elif photo_only and spoken_only:
+            status, note = "conflict", "Photo and conversation disagree."  # shown value: the strongest answer
+        elif all(g["spoken"] for g in everyone):
+            latest = max(everyone, key=lambda g: g["time"])
+            if latest["trank"] >= max(g["trank"] for g in everyone) - 1:
+                top, note = latest, "Resolved: the later statement replaces the earlier one."
+            else:
+                status, note = "conflict", "Sources disagree."
+        elif top["rank"] - max(g["rank"] for g in everyone if g is not top) >= 2:
+            second = max((g for g in everyone if g is not top), key=lambda g: g["rank"])
             note = f"Resolved: {'/'.join(sorted(top['basis']))} outweighs {'/'.join(sorted(second['basis']))}."
-        elif top["rank"] == second["rank"] and top["time"] > second["time"] >= 0 and not top["photo"] and not second["photo"]:
-            note = "Resolved: the later statement replaces the earlier one."
         else:
             status, note = "conflict", "Sources disagree."
+    alternatives = [g for g in everyone if g is not top]
     agree = len(top["evidenceIds"])
     conf = min(0.98, CONF.get(top["rank"], 0.6) + 0.03 * (agree - 1))
     if status == "conflict":
@@ -180,8 +205,50 @@ def _resolve(ref: ItemRef, cands: list[dict], reg: dict) -> dict:
     return res
 
 
+QUALITY_TITLE = re.compile(r"photo quality", re.I)
+QUALITY_RULES = [  # checkbox wording -> the S2 quality flag that must be false on every assigned photo
+    (re.compile(r"reflection|glare", re.I), "reflection"),
+    (re.compile(r"bright|dark", re.I), "tooDark"),
+    (re.compile(r"finger|shadow|object", re.I), "obstruction"),
+    (re.compile(r"blur|sharp|focus", re.I), "blurry"),
+]
+ANGLES = re.compile(r"angle", re.I)
+
+
+def _quality_result(ref: ItemRef, assignment: dict, quality: dict, photo_ev: dict) -> dict:
+    """Photo-quality checkboxes are decided by code from the S2 checks of the photos placed in slots."""
+    res = blank_result(ref)
+    placed = sorted({u for uids in assignment.values() for u in uids})
+    if not placed:
+        res["note"] = "No photos placed in the checklist yet."
+        return res
+    ticked, failed_notes, evidence = [], [], []
+    for o in ref.options:
+        rule = next((flag for rx, flag in QUALITY_RULES if rx.search(o["text"])), None)
+        if rule:
+            bad = [u for u in placed if (quality.get(u) or {}).get(rule)]
+            if bad:
+                failed_notes.append(f"{o['text']}: {len(bad)} photo(s) fail")
+                evidence += [photo_ev[u] for u in bad if u in photo_ev]
+            else:
+                ticked.append(o["id"])
+        elif ANGLES.search(o["text"]):
+            if any(len(uids) >= 2 for uids in assignment.values()):
+                ticked.append(o["id"])
+            else:
+                failed_notes.append(f"{o['text']}: no slot has more than one photo")
+        else:
+            failed_notes.append(f"{o['text']}: needs a person to check")
+    res["value"] = {"partIds": ticked}
+    res["evidence"] = evidence[:8] or [photo_ev[u] for u in placed[:4] if u in photo_ev]
+    res["confidence"] = 0.9
+    res["status"] = "filled" if ticked else "needs_human"
+    res["note"] = "Checked from the photo analysis. " + ("; ".join(failed_notes) if failed_notes else "All checks pass.")
+    return res
+
+
 def fill_segment(refs: list[ItemRef], canon: dict, reg: dict, assignment: dict, photo_index: dict,
-                 photo_ev: dict, context: str) -> dict:
+                 photo_ev: dict, context: str, quality: Optional[dict] = None) -> dict:
     fill_refs = [r for r in refs if r.item_type in ("Radio", "Checkbox", "Freetext", "Image")]
     if not fill_refs:
         return {}
@@ -225,6 +292,10 @@ Evidence:
         reason = (row.get("reason") or "").strip()
         res_item = blank_result(ref)
 
+        if ref.item_type == "Checkbox" and QUALITY_TITLE.search(ref.title):
+            out[ref.item_id] = _quality_result(ref, assignment, quality or {}, photo_ev)
+            continue
+
         if ref.item_type == "Image":
             slots = {s["id"]: list(assignment.get(s["id"], [])) for s in ref.slots}
             res_item["value"] = {"slots": slots}
@@ -232,6 +303,10 @@ Evidence:
             if any(slots.values()):
                 res_item["status"] = "filled"
                 res_item["confidence"] = 0.85
+            elif canon.get(ref.item_id, {}).get("sensitive"):
+                res_item["status"] = "needs_human"
+                res_item["note"] = ("Contains bank or similar personal data: attach the signed document yourself. "
+                                    "The app never requests or reads it.")
             elif verdict == "not_applicable" and valid_ev(row.get("evidenceIds")):
                 res_item["status"] = "not_applicable"
                 res_item["evidence"] = [reg[e]["evidence"] for e in valid_ev(row.get("evidenceIds"))]
@@ -279,10 +354,11 @@ Evidence:
 
 
 def fill_all(compiled: Compiled, canon: dict, reg: dict, assignment: dict, photo_uploads: list[dict],
-             context: str, on_progress=None) -> tuple[dict, list[str]]:
+             context: str, on_progress=None, triage: Optional[dict] = None) -> tuple[dict, list[str]]:
     photo_index = {u["id"]: f"P{i}" for i, u in enumerate(photo_uploads, 1)}
     photo_ev = {u["id"]: {"type": "photo", "photoId": u["id"], "file": u["filename"], "observation": "assigned to this slot"}
                 for u in photo_uploads}
+    quality = {uid: (t or {}).get("quality") or {} for uid, t in (triage or {}).items()}
     seg_keys = sorted({(r.block_index, r.segment_index) for r in compiled.fillable})
     results: dict = {}
     errors: list[str] = []
@@ -290,7 +366,7 @@ def fill_all(compiled: Compiled, canon: dict, reg: dict, assignment: dict, photo
     def work(key):
         refs = compiled.segment_items(*key)
         try:
-            return key, fill_segment(refs, canon, reg, assignment, photo_index, photo_ev, context), None
+            return key, fill_segment(refs, canon, reg, assignment, photo_index, photo_ev, context, quality), None
         except Exception as exc:
             return key, {}, f"{refs[0].segment_name if refs else key}: {exc}"
 
