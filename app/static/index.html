@@ -2,20 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VoltCheck</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdfdfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
+<title>Volt Check</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b1d20'/%3E%3Cpath d='M18.5 4 8 18h7l-1.5 10L24 14h-7z' fill='%23f0702a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#/">VoltCheck</a>
-  <nav><a href="#/">Visits</a><a class="btn primary" href="#/new">New visit</a></nav>
+  <a class="brand" href="#/" aria-label="Volt Check, all visits">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="voltGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7942f"/><stop offset=".5" stop-color="#f0702a"/><stop offset="1" stop-color="#f2557a"/></linearGradient></defs>
+      <path class="bolt" d="M13.8 2 5 13.4h5.6L9.4 22 19 9.8h-5.7z"/></svg></span>
+    <span>Volt Check</span>
+  </a>
+  <nav>
+    <a href="#/" data-nav="list">Visits</a>
+    <a class="btn primary" href="#/new" aria-label="New visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="label">New visit</span></a>
+  </nav>
 </header>
 <div id="banner"></div>
 <main id="view" class="wrap"><p class="muted">Loading…</p></main>
 <div id="modal" class="modal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true">
-    <button class="modal-close btn" type="button" data-close>Close</button>
+    <button class="modal-close btn small" type="button" data-close>Close</button>
     <div id="modal-body"></div>
   </div>
 </div>

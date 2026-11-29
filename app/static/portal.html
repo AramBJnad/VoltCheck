@@ -2,57 +2,85 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your installer needs a few details</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdfdfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
+<title>Your installer needs a few details · Volt Check</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b1d20'/%3E%3Cpath d='M18.5 4 8 18h7l-1.5 10L24 14h-7z' fill='%23f0702a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap">
 <link rel="stylesheet" href="/static/styles.css">
-<style>
-  .wrap { max-width: 640px; }
-  .req { display: grid; gap: 10px; }
-  .done { color: var(--ok); font-weight: 600; }
-</style>
 </head>
 <body>
-<main class="wrap" id="view"><p class="muted">Loading…</p></main>
+<header class="topbar">
+  <span class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="voltGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f7942f"/><stop offset=".5" stop-color="#f0702a"/><stop offset="1" stop-color="#f2557a"/></linearGradient></defs>
+    <path class="bolt" d="M13.8 2 5 13.4h5.6L9.4 22 19 9.8h-5.7z"/></svg></span><span>Volt Check</span></span>
+</header>
+<main class="wrap portal" id="view"><p class="muted">Loading…</p></main>
 <script>
 "use strict";
+const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const token = location.pathname.split("/").pop();
+const CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 
 async function load() {
   const res = await fetch(`/api/portal/${token}`);
-  if (!res.ok) { document.getElementById("view").innerHTML = `<div class="card">This link is not valid any more. Please contact your installer.</div>`; return; }
+  if (!res.ok) {
+    $("#view").innerHTML = `<div class="card empty"><h2>This link has expired</h2><p class="muted">Please contact your installer for a new link.</p></div>`;
+    return;
+  }
   const data = await res.json();
   const open = data.requests.filter((r) => r.status === "approved");
-  document.getElementById("view").innerHTML = `
-    <h1>${data.greetingName ? "Hello " + esc(data.greetingName) + "," : "Hello,"}</h1>
-    <p>To plan your system we need a few more details. It takes a couple of minutes. Thank you!</p>
-    ${data.requests.map((r) => `<form class="card req" data-id="${r.id}">
+  const answered = data.requests.filter((r) => r.status === "answered" || r.status === "closed").length;
+  const total = data.requests.length;
+  $("#view").innerHTML = `
+    <section class="portal-hero">
+      <h1>${data.greetingName ? "Hello " + esc(data.greetingName) + "," : "Hello,"}</h1>
+      <p>To plan your system, your installer needs a few more details. It takes a couple of minutes. Thank you!</p>
+      ${total ? `<div class="progress" style="background:rgba(255,255,255,.3)" aria-label="${answered} of ${total} done"><i style="width:${Math.round(answered / total * 100)}%;background:#fff"></i></div>
+        <small style="color:rgba(255,255,255,.9)">${answered} of ${total} done</small>` : ""}
+    </section>
+    ${data.requests.map((r, i) => `<form class="card req" data-id="${r.id}">
+      <span class="eyebrow">${r.kind === "photo" ? "Photo" : r.kind === "choice" ? "Question" : "Your answer"} ${i + 1} of ${total}</span>
       <b>${esc(r.prompt)}</b>
-      ${r.status === "answered" ? `<span class="done">✓ Received. Thank you.</span>` : field(r)}
-      ${r.status === "answered" ? "" : `<div class="row"><button class="btn primary" type="submit">Send</button><span class="muted" data-msg></span></div>`}
-    </form>`).join("") || `<div class="card">There is nothing to do right now. Thank you!</div>`}
-    ${data.requests.length && !open.length ? `<p class="done">All done. Your installer has everything they asked for.</p>` : ""}`;
+      ${r.status === "answered" || r.status === "closed" ? `<span class="done">✓ Received. Thank you.</span>` : field(r)}
+      ${r.status === "answered" || r.status === "closed" ? "" : `<div class="row"><button class="btn primary" type="submit" style="flex:1">Send</button></div><span class="muted" data-msg></span>`}
+    </form>`).join("") || `<div class="card empty"><h2>Nothing to do right now</h2><p class="muted">Thank you!</p></div>`}
+    ${total && !open.length ? `<div class="card empty"><h2 class="done">All done</h2><p class="muted">Your installer has everything they asked for.</p></div>` : ""}
+    <p class="portal-foot">Your answers go straight to your installer. Photo location data is removed automatically.</p>`;
   document.querySelectorAll("form.req").forEach((f) => f.addEventListener("submit", submit));
+  document.querySelectorAll(".drop input[type=file]").forEach((inp) => inp.addEventListener("change", () => {
+    const z = inp.closest(".drop"); z.classList.toggle("has-files", inp.files.length > 0);
+    z.querySelector("[data-files]").textContent = inp.files.length ? inp.files[0].name : "";
+  }));
 }
 
 function field(r) {
-  if (r.kind === "photo") return `<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="environment" required>`;
-  if (r.kind === "choice") return `<div class="checks" style="flex-direction:column;align-items:flex-start">${r.options.map((o) =>
+  if (r.kind === "photo") return `<label class="drop"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="environment" required>
+    <span class="drop-title">${CAMERA}Take or choose a photo</span><small class="muted">The camera opens on your phone.</small><span class="drop-files" data-files></span></label>`;
+  if (r.kind === "choice") return `<div class="options" role="${r.multi ? "group" : "radiogroup"}">${r.options.map((o) =>
     `<label><input type="${r.multi ? "checkbox" : "radio"}" name="opt" value="${esc(o.id)}"> ${esc(o.text)}</label>`).join("")}</div>`;
-  return `<textarea name="text" rows="3" required></textarea>`;
+  return `<textarea name="text" rows="3" required placeholder="Type your answer"></textarea>`;
 }
 
 async function submit(e) {
   e.preventDefault();
-  const f = e.target, fd = new FormData(), msg = f.querySelector("[data-msg]");
+  const f = e.target, fd = new FormData(), msg = f.querySelector("[data-msg]"), btn = f.querySelector("button[type=submit]");
   const file = f.querySelector("input[type=file]");
   if (file) fd.append("photo", file.files[0]);
   const opts = [...f.querySelectorAll("input[name=opt]:checked")].map((x) => x.value);
-  if (f.querySelector("input[name=opt]")) fd.append("partIds", JSON.stringify(opts));
+  if (f.querySelector("input[name=opt]")) {
+    if (!opts.length) { msg.textContent = "Please choose an option."; return; }
+    fd.append("partIds", JSON.stringify(opts));
+  }
   const ta = f.querySelector("textarea"); if (ta) fd.append("text", ta.value);
-  msg.textContent = "Sending…";
+  msg.textContent = "Sending…"; btn.disabled = true;
   const res = await fetch(`/api/portal/${token}/requests/${f.dataset.id}`, { method: "POST", body: fd });
   if (res.ok) return load();
+  btn.disabled = false;
   const body = await res.json().catch(() => ({}));
   msg.textContent = Array.isArray(body.detail) ? body.detail.join(" ") : "Something went wrong. Please try again.";
 }
