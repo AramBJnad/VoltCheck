@@ -9,6 +9,7 @@ from typing import Optional
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from . import db
 from .checklist.compile import compile_checklist
@@ -16,7 +17,8 @@ from .checklist.model import CHECKLIST_PARENT_TYPES, Checklist, parse_checklist
 from .config import EXAMPLE_TEMPLATE, settings
 from .pipeline import run as runner
 from .pipeline.enhance import enhanced_path
-from .pipeline.ingest import IngestError, store_photo, store_transcript
+from .pipeline.ingest import IngestError, store_photo, store_transcript, store_voice_memo
+from .pipeline.voice import ACCEPT as VOICE_ACCEPT, VoiceError, mime_for
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 STATIC = Path(__file__).parent / "static"
@@ -63,8 +65,8 @@ def meta():
         "mock": settings.mock, "geminiReady": settings.gemini_ready,
         "models": {"triage": settings.model_triage, "secondLook": settings.model_second_look, "transcript": settings.model_transcript,
                    "fill": settings.model_fill, "compiler": settings.model_compiler, "requests": settings.model_requests,
-                   "fallback": settings.model_fallback, "enhancer": settings.model_enhancer},
-        "photoEnhancer": settings.photo_enhancer,
+                   "fallback": settings.model_fallback, "enhancer": settings.model_enhancer, "voice": settings.model_voice},
+        "photoEnhancer": settings.photo_enhancer, "voiceAccept": VOICE_ACCEPT,
     }
 
 
@@ -74,13 +76,25 @@ def example_template():
 
 
 # --- visits ---------------------------------------------------------------------------------
-async def _store_files(visit_id: str, transcripts: list[UploadFile], photos: list[UploadFile]) -> tuple[int, int, list[str]]:
+def _named(files: Optional[list[UploadFile]]) -> list[UploadFile]:
+    return [f for f in files or [] if f.filename]
+
+
+async def _store_files(visit_id: str, transcripts: list[UploadFile], photos: list[UploadFile],
+                       voice_memos: Optional[list[UploadFile]] = None) -> tuple[int, int, list[str]]:
+    """Returns (conversation sources stored, photos stored, errors and warnings)."""
     errors, nt, np_ = [], 0, 0
-    for f in transcripts or []:
-        if not f.filename:
-            continue
+    for f in _named(transcripts):
         try:
             if store_transcript(visit_id, await f.read(), f.filename):
+                nt += 1
+        except IngestError as exc:
+            errors.append(str(exc))
+    for f in _named(voice_memos):
+        try:  # transcription takes a while: keep the server responsive
+            uid, warnings = await run_in_threadpool(store_voice_memo, visit_id, await f.read(), f.filename)
+            errors += warnings
+            if uid:
                 nt += 1
         except IngestError as exc:
             errors.append(str(exc))
@@ -108,6 +122,7 @@ async def create_visit(
     scope: list[str] = Form([]),
     notes: str = Form(""),
     transcripts: list[UploadFile] = File([]),
+    voiceMemos: list[UploadFile] = File([]),
     photos: list[UploadFile] = File([]),
 ):
     if checklistType not in CHECKLIST_PARENT_TYPES:
@@ -126,8 +141,15 @@ async def create_visit(
         _err(422, "The checklist template does not match checklist.types.ts:", *errors)
     if cl.type != checklistType:
         _err(422, f"The template's type is {cl.type}, but you selected {checklistType}.")
-    if not [t for t in transcripts if t.filename]:
-        _err(422, "Add at least one meeting transcript (JSON).")
+    if _named(transcripts) and _named(voiceMemos):
+        _err(422, "Choose either transcript files or voice memos for the conversation, not both.")
+    if not _named(transcripts) and not _named(voiceMemos):
+        _err(422, "Add the conversation: a meeting transcript (JSON) or a voice memo (audio).")
+    for f in _named(voiceMemos):
+        try:
+            mime_for(f.filename)
+        except VoiceError as exc:
+            _err(422, str(exc))
     if not [p for p in photos if p.filename]:
         _err(422, "Add at least one photo.")
     for field, value in (("Visit reference", visitRef), ("Visit date", visitDate), ("Engineer name", engineerName)):
@@ -140,9 +162,9 @@ async def create_visit(
             "scope": [s for s in scope if s in ("PV", "Heat pump", "Battery", "Wallbox")], "notes": notes.strip(),
             "templateName": cl.name or ""}
     vid = db.create_visit(form, checklistType, raw, compiled.template_hash)
-    nt, np_, errors = await _store_files(vid, transcripts, photos)
+    nt, np_, errors = await _store_files(vid, transcripts, photos, voiceMemos)
     if nt == 0 or np_ == 0:
-        _err(422, *(errors or ["No usable transcript or photo was uploaded."]))
+        _err(422, *(errors or ["No usable transcript, voice memo or photo was uploaded."]))
     runner.start(vid)
     return {"id": vid, "warnings": errors}
 
@@ -188,9 +210,10 @@ def visit_status(visit_id: str):
 
 
 @app.post("/api/visits/{visit_id}/uploads")
-async def add_uploads(visit_id: str, transcripts: list[UploadFile] = File([]), photos: list[UploadFile] = File([])):
+async def add_uploads(visit_id: str, transcripts: list[UploadFile] = File([]), photos: list[UploadFile] = File([]),
+                      voiceMemos: list[UploadFile] = File([])):
     _visit(visit_id)
-    nt, np_, errors = await _store_files(visit_id, transcripts, photos)
+    nt, np_, errors = await _store_files(visit_id, transcripts, photos, voiceMemos)
     started = runner.start(visit_id) if (nt or np_) else False
     return {"transcripts": nt, "photos": np_, "warnings": errors, "started": started}
 

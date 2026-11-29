@@ -105,7 +105,7 @@ input[type=checkbox], input[type=radio] { width: auto; }
 .value .opt { display: inline-block; margin-right: 6px; }
 .note { font-size: .85rem; color: var(--muted); }
 .notice { font-size: .85rem; color: var(--warn); }
-.evs { display: flex; gap: 6px; flex-wrap: wrap; }
+.evs { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .ev { font: inherit; font-size: .78rem; border: 1px solid var(--line); background: var(--sunken); color: var(--ink); border-radius: 6px; padding: 2px 8px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .ev:hover { border-color: var(--accent); }
 .alt { border: 1px dashed var(--warn); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }

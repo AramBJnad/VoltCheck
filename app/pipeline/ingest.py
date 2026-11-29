@@ -87,7 +87,10 @@ def store_photo(visit_id: str, data: bytes, filename: str, kind: str = "photo", 
 
 
 def store_transcript(visit_id: str, data: bytes, filename: str, kind: str = "transcript") -> Optional[str]:
-    parsed = parse_transcript(data, filename)
+    return _store_parsed(visit_id, parse_transcript(data, filename), filename, kind, {})
+
+
+def _store_parsed(visit_id: str, parsed: dict, filename: str, kind: str, extra_meta: dict) -> Optional[str]:
     digest = sha256(json.dumps(parsed, sort_keys=True).encode())
     if any(u["sha256"] == digest for u in db.uploads(visit_id) if u["kind"] in ("transcript", "homeowner_answer", "note")):
         return None
@@ -96,7 +99,27 @@ def store_transcript(visit_id: str, data: bytes, filename: str, kind: str = "tra
     path = folder / f"{digest[:16]}.json"
     path.write_text(json.dumps(parsed, ensure_ascii=False, indent=1), encoding="utf-8")
     return db.add_upload(visit_id, kind, filename, str(path), digest, "application/json",
-                         {"meetingName": parsed["meetingName"], "segments": len(parsed["segments"])})
+                         {"meetingName": parsed["meetingName"], "segments": len(parsed["segments"]), **extra_meta})
+
+
+def store_voice_memo(visit_id: str, data: bytes, filename: str) -> tuple[Optional[str], list[str]]:
+    """Transcribe a voice memo with MODEL_VOICE and store the result as a transcript.
+
+    The original audio is kept next to it. Returns (upload id or None if it was a duplicate, warnings)."""
+    from .voice import VoiceError, transcribe
+    try:
+        result = transcribe(data, filename)
+    except VoiceError as exc:
+        raise IngestError(str(exc)) from exc
+    folder = db.visit_dir(visit_id) / "audio"
+    folder.mkdir(exist_ok=True)
+    audio = folder / f"{sha256(data)[:16]}{Path(filename).suffix.lower()}"
+    audio.write_bytes(data)
+    parsed = {"meetingName": result["meetingName"],
+              "segments": [{"index": i, **s} for i, s in enumerate(result["segments"])]}
+    uid = _store_parsed(visit_id, parsed, filename, "transcript",
+                        {"source": "voice_memo", "audioFile": audio.name, "warnings": result["warnings"]})
+    return uid, result["warnings"]
 
 
 def load_transcript(upload: dict) -> dict:

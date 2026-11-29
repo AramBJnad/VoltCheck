@@ -70,7 +70,7 @@ async function viewList() {
         <span class="muted">${esc(v.visitDate)}${v.homeownerName ? " · " + esc(v.homeownerName) : ""}</span>
         <span class="muted">${v.run ? esc(v.run.state === "done" ? "Checklist ready" : v.run.state === "error" ? "Last run failed" : v.run.stage) : "Not started"}</span>
       </a>`).join("")}</div>`
-      : `<div class="card"><p>No visits yet. Start with <a href="#/new">New visit</a>: pick the checklist type, add the meeting transcript and the photos.</p></div>`}`;
+      : `<div class="card"><p>No visits yet. Start with <a href="#/new">New visit</a>: pick the checklist type, add the meeting transcript or a voice memo, and the photos.</p></div>`}`;
 }
 
 /* ---------- new visit form ---------- */
@@ -90,8 +90,15 @@ function viewNew() {
       <label class="field"><span>Homeowner contact</span><input name="homeownerContact" placeholder="Phone or email, used for requests"></label>
       <div class="field full"><span><b>Scope</b> <small class="muted">Leave all unticked to detect it from the conversation.</small></span>
         <div class="checks">${["PV", "Heat pump", "Battery", "Wallbox"].map((s) => `<label><input type="checkbox" name="scope" value="${s}"> ${s}</label>`).join("")}</div></div>
-      <label class="field full"><span>Meeting transcript(s) *</span><input type="file" name="transcripts" accept=".json,application/json" multiple required>
-        <small>Reonic transcript JSON: {"meetingName", "segments": [{"timeSeconds", "speaker", "text"}]}</small></label>
+      <div class="field full"><span><b>Conversation *</b> <small class="muted">Choose one.</small></span>
+        <div class="checks">
+          <label><input type="radio" name="convSource" value="transcript" checked> Transcript file (JSON)</label>
+          <label><input type="radio" name="convSource" value="voice"> Voice memo (audio)</label></div>
+        <div id="convTranscript"><input type="file" name="transcripts" accept=".json,application/json" multiple required>
+          <small>Reonic transcript JSON: {"meetingName", "segments": [{"timeSeconds", "speaker", "text"}]}</small></div>
+        <div id="convVoice" hidden><input type="file" name="voiceMemos" accept="${esc(META.voiceAccept || "audio/*")}" multiple disabled>
+          <small>A recording of the conversation or your own spoken notes (m4a, mp3, wav, ogg, webm, …). It is turned into a transcript
+            with speakers and times by ${esc((META.models && META.models.voice) || "Gemini")}. Up to 30 minutes per file; transcribing takes about a minute.</small></div></div>
       <label class="field full"><span>Photos *</span><input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required>
         <small>Any order and quality. JPEG, PNG or WebP. Location data is removed on upload.</small></label>
       <label class="field full"><span>Notes</span><textarea name="notes" rows="2" placeholder="Anything you noticed that is not in the transcript or photos"></textarea></label>
@@ -111,14 +118,28 @@ function viewNew() {
   };
   $("#ctype").addEventListener("change", renderTemplateBox);
   renderTemplateBox();
+  // Transcript or voice memo: only the chosen input is enabled, so only it is submitted.
+  const setSource = () => {
+    const voice = $('input[name="convSource"]:checked').value === "voice";
+    for (const [box, on] of [["#convTranscript", !voice], ["#convVoice", voice]]) {
+      const inp = $(`${box} input[type=file]`);
+      $(box).hidden = !on; inp.disabled = !on; inp.required = on;
+      if (!on) inp.value = "";
+    }
+  };
+  document.querySelectorAll('input[name="convSource"]').forEach((r) => r.addEventListener("change", setSource));
   $("#newForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
+    fd.delete("convSource");
     if (!$("#useExample") || !$("#useExample").checked) fd.set("useExample", "false");
-    $("#submitBtn").disabled = true; $("#submitNote").textContent = "Uploading…"; $("#formErrors").innerHTML = "";
+    const voice = $('input[name="convSource"]:checked').value === "voice";
+    $("#submitBtn").disabled = true; $("#formErrors").innerHTML = "";
+    $("#submitNote").textContent = voice ? "Uploading and transcribing the voice memo… this can take a minute." : "Uploading…";
     try {
       const res = await api("/api/visits", { method: "POST", body: fd });
       location.hash = `#/visit/${res.id}`;
+      if (res.warnings && res.warnings.length) alertModal("Created, with warnings", res.warnings);
     } catch (err) {
       $("#formErrors").innerHTML = `<div class="errors"><b>Could not create the visit</b><ul>${err.messages.map((m) => `<li>${esc(m)}</li>`).join("")}</ul></div>`;
       $("#submitBtn").disabled = false; $("#submitNote").textContent = "";
@@ -188,6 +209,7 @@ function renderVisit() {
       <div class="row">
         <label class="btn">Add photos<input type="file" id="addPhotos" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
         <label class="btn">Add transcript<input type="file" id="addTranscripts" accept=".json,application/json" multiple hidden></label>
+        <label class="btn">Add voice memo<input type="file" id="addVoice" accept="${esc(META.voiceAccept || "audio/*")}" multiple hidden></label>
         <button class="btn" data-act="rerun">Re-run</button>
         <a class="btn" href="/api/visits/${V.id}/export">Export JSON</a>
       </div>
@@ -208,18 +230,28 @@ function renderVisit() {
   renderTab();
   $("#addPhotos").addEventListener("change", (e) => uploadMore("photos", e.target.files));
   $("#addTranscripts").addEventListener("change", (e) => uploadMore("transcripts", e.target.files));
+  $("#addVoice").addEventListener("change", (e) => uploadMore("voiceMemos", e.target.files));
 }
 
 async function uploadMore(field, files) {
   if (!files.length) return;
   const fd = new FormData();
   [...files].forEach((f) => fd.append(field, f));
+  if (field === "voiceMemos") {
+    V.status = { state: "running", stage: "Transcribing the voice memo (about a minute)", progress: 0.02 };
+    renderStatus();
+  }
   try {
     const res = await api(`/api/visits/${V.id}/uploads`, { method: "POST", body: fd });
-    if (res.warnings && res.warnings.length) alertModal("Some files were skipped", res.warnings);
+    if (res.warnings && res.warnings.length) alertModal("Upload notes", res.warnings);
+    if (!res.started) { V.status = await api(`/api/visits/${V.id}/status`); renderStatus(); return; }
     V.status = { state: "running", stage: "Starting", progress: 0 };
     renderStatus();
-  } catch (err) { alertModal("Upload failed", err.messages); }
+  } catch (err) {
+    alertModal("Upload failed", err.messages);
+    V.status = await api(`/api/visits/${V.id}/status`).catch(() => V.status);
+    renderStatus();
+  }
 }
 
 function renderTab() {

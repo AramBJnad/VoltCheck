@@ -49,6 +49,7 @@ class Settings:
     model_requests: str
     model_fallback: str
     model_enhancer: str
+    model_voice: str
     photo_enhancer: str
     second_look: bool
     max_parallel: int
@@ -94,6 +95,7 @@ def load() -> Settings:
         model_requests=_clean("MODEL_REQUESTS", "gemini-3.5-flash-lite"),
         model_fallback=_clean("MODEL_FALLBACK", "gemini-3.8-flash"),
         model_enhancer=_clean("MODEL_ENHANCER", "gemini-3-pro-image"),
+        model_voice=_clean("MODEL_VOICE", "gemini-3.5-transcribe"),
         photo_enhancer=(_clean("PHOTO_ENHANCER", "gemini").lower() or "gemini"),
         second_look=_bool("SECOND_LOOK", True),
         max_parallel=max(1, _int("MAX_PARALLEL_CALLS", 4)),

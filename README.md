@@ -60,7 +60,8 @@ On macOS or Linux, use `.venv/bin/python` and `cp` instead. Put your ClickHouse 
    - **Checklist template**: the example `checklist.example.en.json` is offered for `h360Offer`. For any other type, upload a template JSON whose `type` matches.
    - **Visit details**: reference, date, engineer, homeowner name and contact.
    - **Scope** (optional): leave it empty to detect it from the conversation.
-   - **Files**: the **transcript JSON** and the **photos**.
+   - **Conversation**: choose either the **transcript JSON** or a **voice memo** (m4a, mp3, wav, ogg, webm, …). A voice memo is turned into a transcript with speakers and times by `MODEL_VOICE`, then used exactly like an uploaded transcript.
+   - **Photos**.
 2. **Wait for the run.** A progress bar shows each stage: sorting photos, reading the transcript, filling the checklist. A typical visit takes 1–3 minutes.
 3. **Action list.** Work through what needs you, in this order:
    - flags for the planner;
@@ -92,6 +93,7 @@ You can add more photos or transcripts to a visit at any time ("Add photos" / "A
 | `MODEL_SECOND_LOOK` | `gemini-4-carbon` | Full-resolution second look at critical or unclear photos (meter cabinet, roof, nameplate) |
 | `PHOTO_ENHANCER` | `gemini` | Blurry photos are flagged and an enhanced copy is read again. `gemini` = AI restoration (falls back to `pillow`), `pillow` = sharpening in code, `off` = flag only |
 | `MODEL_ENHANCER` | `gemini-3-pro-image` | Image model used by `PHOTO_ENHANCER=gemini` |
+| `MODEL_VOICE` | `gemini-3.5-transcribe` | Turns a voice memo into a transcript with speakers and timestamps (verbatim mode, up to 30 minutes per file) |
 | `MODEL_TRANSCRIPT` | `gemini-4-argon` | Reads the transcript: speakers, scope, facts, announced photos |
 | `MODEL_FILL` | `gemini-4-argon` | Maps the evidence onto each segment's items |
 | `MODEL_COMPILER` | `gemini-4-carbon` | Once per template: groups duplicate questions, decides who can answer what |
@@ -163,7 +165,8 @@ The tests load `.env` for ClickHouse credentials, run without Gemini (`GEMINI_MO
 ## Known limitations
 
 - **Model IDs change.** If a model is renamed or retired, update `.env`. Failing calls fall back to `MODEL_FALLBACK`.
-- **Uploads:** photos (JPEG, PNG, WebP) and Reonic transcript JSON only. No PDFs, videos or HEIC yet. **Voice memos are a later feature** (ARCHITECTURE.md §14).
+- **Uploads:** photos (JPEG, PNG, WebP), Reonic transcript JSON and voice memos. No PDFs, videos or HEIC yet.
+- **Voice memos:** at most 30 minutes per file are transcribed with speakers (the model silently drops the rest; the app warns when a memo reaches that length). Telling apart three or more speakers is experimental.
 - **Only `h360Offer` has a sample template.** Other types need your own template JSON.
 - **The homeowner portal runs on your computer.** The homeowner can only open the link if they can reach this machine (same network, or a tunnel; set `PUBLIC_BASE_URL`). Sending the link by SMS or email isn't built: copy the link.
 - **No login.** The app is meant for local use. Don't expose it to the internet as it is.
