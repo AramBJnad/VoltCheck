@@ -5,7 +5,8 @@
 - Results are cached in ClickHouse by (stage, model, prompt, schema, image hashes), so re-runs only pay for
   what changed.
 - On an error the call is retried once, then repeated with MODEL_FALLBACK.
-- GEMINI_MOCK=true skips Gemini entirely; callers provide a `mock` function that builds a result.
+- Tests only: GEMINI_MOCK=true skips Gemini entirely; callers provide a `mock` function that builds a result.
+  config.py refuses GEMINI_MOCK outside pytest, so the app itself always calls Gemini.
 """
 from __future__ import annotations
 
@@ -34,7 +35,7 @@ def _get_client():
     with _client_lock:
         if _client is None:
             if not settings.gemini_api_key:
-                raise GeminiError("GEMINI_API_KEY is not set. Add it to .env or set GEMINI_MOCK=true.")
+                raise GeminiError("GEMINI_API_KEY is not set. Add it to .env and restart.")
             from google import genai
             _client = genai.Client(api_key=settings.gemini_api_key)
         return _client

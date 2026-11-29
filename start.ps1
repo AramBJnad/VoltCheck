@@ -60,20 +60,21 @@ if (-not (Test-Path ".env")) {
     Write-Step "Created .env from .env.example"
 }
 $envVars = Read-DotEnv ".env"
-$mock = ($envVars["GEMINI_MOCK"] -match '^(?i)(1|true|yes|on)$')
-if (-not $envVars["GEMINI_API_KEY"] -and -not $mock) {
+if ($envVars["GEMINI_MOCK"] -match '^(?i)(1|true|yes|on)$') {
+    Write-Host "GEMINI_MOCK=true is set in .env. Dry runs are only for the automated tests: remove that line and start again." -ForegroundColor Red
+    exit 1
+}
+if (-not $envVars["GEMINI_API_KEY"]) {
     Write-Host ""
-    Write-Host "No GEMINI_API_KEY in .env." -ForegroundColor Yellow
-    Write-Host "Paste your Gemini API key and press Enter (get one at https://aistudio.google.com/apikey)," -ForegroundColor Yellow
-    Write-Host "or just press Enter to start a dry run without Gemini." -ForegroundColor Yellow
+    Write-Host "No GEMINI_API_KEY in .env. VoltCheck needs one to run." -ForegroundColor Yellow
+    Write-Host "Paste your Gemini API key and press Enter (get one at https://aistudio.google.com/apikey)." -ForegroundColor Yellow
     $key = Read-Host "Gemini API key"
-    if ($key.Trim()) {
-        (Get-Content ".env") -replace '^\s*GEMINI_API_KEY\s*=.*$', "GEMINI_API_KEY=$($key.Trim())" | Set-Content ".env" -Encoding utf8
-        Write-Step "Saved the key to .env"
-    } else {
-        $env:GEMINI_MOCK = "true"
-        Write-Step "Starting a dry run (GEMINI_MOCK=true for this session only)"
+    if (-not $key.Trim()) {
+        Write-Host "No key entered. Add GEMINI_API_KEY to .env and start again." -ForegroundColor Red
+        exit 1
     }
+    (Get-Content ".env") -replace '^\s*GEMINI_API_KEY\s*=.*$', "GEMINI_API_KEY=$($key.Trim())" | Set-Content ".env" -Encoding utf8
+    Write-Step "Saved the key to .env"
 }
 
 # 4. Verify ClickHouse connectivity & bootstrap schema

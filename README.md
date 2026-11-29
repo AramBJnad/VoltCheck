@@ -36,7 +36,7 @@ Uploaded photos and transcripts stay locally under `data/`, while visits, runs, 
 
 On the first run the script:
 - creates a Python environment in `.venv` and installs the dependencies (about a minute);
-- creates `.env` from `.env.example` if missing and asks for your Gemini API key (or press Enter to start a **dry run** without Gemini);
+- creates `.env` from `.env.example` if missing and asks for your Gemini API key (required: the app always uses Gemini);
 - verifies connectivity to `CLICKHOUSE_URL` and bootstraps the `onevisit` database and tables automatically;
 - starts the server and opens **http://127.0.0.1:8000** in your browser.
 
@@ -88,7 +88,6 @@ You can add more photos or transcripts to a visit at any time ("Add photos" / "A
 | Variable | Default | Meaning |
 |---|---|---|
 | `GEMINI_API_KEY` | – | Your Gemini API key |
-| `GEMINI_MOCK` | `false` | `true` runs without Gemini. Photos are sorted by file name only and transcripts aren't read. For trying the UI |
 | `MODEL_TRIAGE` | `gemini-4-carbon` | Photo sorting, quality check, meter/nameplate reading (strongest model for every photo) |
 | `MODEL_SECOND_LOOK` | `gemini-4-carbon` | Full-resolution second look at critical or unclear photos (meter cabinet, roof, nameplate) |
 | `PHOTO_ENHANCER` | `gemini` | Blurry photos are flagged and an enhanced copy is read again. `gemini` = AI restoration (falls back to `pillow`), `pillow` = sharpening in code, `off` = flag only |
@@ -140,7 +139,7 @@ app/
   config.py, db.py       settings from .env, ClickHouse storage
   checklist/             contract (model.py), compiler, status engine
   pipeline/              S0–S8 and the run orchestrator (run.py)
-  gemini/client.py       structured JSON calls, cache, retries, fallback, dry run
+  gemini/client.py       structured JSON calls, cache, retries, fallback (+ dry run for tests only)
   static/                engineer UI (index.html, app.js, styles.css) and portal.html
 tests/                   unit tests and a dry-run end-to-end API test against ClickHouse
 start.ps1 / start.bat    one-step start
@@ -153,7 +152,7 @@ site/                    static "Checklist Anatomy" explainer (python site/build
 ```powershell
 .\.venv\Scripts\python -m pytest -q
 ```
-The tests load `.env` for ClickHouse credentials, run without Gemini (`GEMINI_MOCK=true`, throwaway `DATA_DIR`), isolate tables with a random `CLICKHOUSE_TABLE_PREFIX`, and drop all temporary test tables automatically on teardown. They cover:
+The tests load `.env` for ClickHouse credentials, run without Gemini (`GEMINI_MOCK=true`, which the app refuses outside pytest; throwaway `DATA_DIR`), isolate tables with a random `CLICKHOUSE_TABLE_PREFIX`, and drop all temporary test tables automatically on teardown. They cover:
 - the template contract, including its enums being checked against `checklist.types.ts`;
 - conditions, completion and signature locks;
 - the fusion rules;
@@ -163,15 +162,12 @@ The tests load `.env` for ClickHouse credentials, run without Gemini (`GEMINI_MO
 
 ## Known limitations
 
-- **The Gemini path has not been run end to end yet.** The build was checked in dry-run mode and with unit tests; calls to the real models need your key. The request schemas are accepted by the `google-genai` SDK, but the first real run is the real test. Check **Run details** after it.
 - **Model IDs change.** If a model is renamed or retired, update `.env`. Failing calls fall back to `MODEL_FALLBACK`.
 - **Uploads:** photos (JPEG, PNG, WebP) and Reonic transcript JSON only. No PDFs, videos or HEIC yet. **Voice memos are a later feature** (ARCHITECTURE.md §14).
 - **Only `h360Offer` has a sample template.** Other types need your own template JSON.
 - **The homeowner portal runs on your computer.** The homeowner can only open the link if they can reach this machine (same network, or a tunnel; set `PUBLIC_BASE_URL`). Sending the link by SMS or email isn't built: copy the link.
 - **No login.** The app is meant for local use. Don't expose it to the internet as it is.
 - **Signatures are typed names**, not drawn signatures.
-- **Photo dry run** sorts by file name only. Real sorting needs Gemini.
-
 ## Data and privacy
 
 - Uploaded photos and transcripts stay in `data/`, which git ignores; structured visit state, checklist runs, and model caches are stored in your configured ClickHouse database.

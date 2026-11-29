@@ -44,8 +44,7 @@ const thumb = (id, size = "thumb") => `/api/visits/${V.id}/photos/${id}?size=${s
 function banner() {
   const el = $("#banner");
   if (!META) { el.innerHTML = ""; return; }
-  if (META.mock) el.innerHTML = `<div class="banner warn">Dry run (GEMINI_MOCK=true): Gemini is not called. Photos are sorted by file name only and transcripts are not read.</div>`;
-  else if (!META.geminiReady) el.innerHTML = `<div class="banner bad">GEMINI_API_KEY is missing. Add it to the <span class="mono">.env</span> file and restart, or set GEMINI_MOCK=true for a dry run.</div>`;
+  if (!META.geminiReady) el.innerHTML = `<div class="banner bad">GEMINI_API_KEY is missing. Add it to the <span class="mono">.env</span> file and restart.</div>`;
   else el.innerHTML = "";
 }
 

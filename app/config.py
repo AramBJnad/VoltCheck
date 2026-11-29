@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -66,6 +67,16 @@ class Settings:
         return self.mock or bool(self.gemini_api_key)
 
 
+def _mock() -> bool:
+    """Dry run (no Gemini calls) exists only for the automated tests. The app itself always uses Gemini."""
+    if not _bool("GEMINI_MOCK", False):
+        return False
+    if "pytest" not in sys.modules:
+        raise RuntimeError("GEMINI_MOCK=true is only allowed in the automated tests. "
+                           "Remove GEMINI_MOCK from .env (or your environment) and set GEMINI_API_KEY.")
+    return True
+
+
 def load() -> Settings:
     data_dir = Path(_clean("DATA_DIR", "data"))
     if not data_dir.is_absolute():
@@ -74,7 +85,7 @@ def load() -> Settings:
     port = _int("PORT", 8000)
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
-        mock=_bool("GEMINI_MOCK", False),
+        mock=_mock(),
         model_triage=_clean("MODEL_TRIAGE", "gemini-4-carbon"),
         model_second_look=_clean("MODEL_SECOND_LOOK", "gemini-4-carbon"),
         model_transcript=_clean("MODEL_TRANSCRIPT", "gemini-4-argon"),
