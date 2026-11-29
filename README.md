@@ -174,15 +174,6 @@ The tests load `.env` for ClickHouse credentials, run without Gemini (`GEMINI_MO
 
 ---
 
-## Known limitations
-
-- **Model IDs change.** If a model is renamed or retired, update `.env`. Failing calls fall back to `MODEL_FALLBACK`.
-- **Uploads:** photos (JPEG, PNG, WebP), Reonic transcript JSON and voice memos. No PDFs, videos or HEIC yet.
-- **Voice memos:** at most 30 minutes per file are transcribed with speakers (the model silently drops the rest; the app warns when a memo reaches that length). Telling apart three or more speakers is experimental.
-- **Only `h360Offer` has a sample template.** Other types need your own template JSON.
-- **The homeowner portal runs on your computer.** The homeowner can only open the link if they can reach this machine (same network, or a tunnel; set `PUBLIC_BASE_URL`). Sending the link by SMS or email isn't built: copy the link.
-- **No login.** The app is meant for local use. Don't expose it to the internet as it is.
-- **Signatures are typed names**, not drawn signatures.
 ## Data and privacy
 
 - Uploaded photos and transcripts stay in `data/`, which git ignores; structured visit state, checklist runs, and model caches are stored in your configured ClickHouse database.
