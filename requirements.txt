@@ -1,9 +1,10 @@
 fastapi>=0.115
+starlette>=1.0.1  # CVE-2026-48710 / AIKIDO-2026-10923: Host header not validated in request.url
 uvicorn>=0.30
 python-multipart>=0.0.9
 pydantic>=2.9
 google-genai>=1.20
-pillow>=11.0
+pillow>=13.0.0  # CVE-2026-112900, -112403, -112398, -96778, -112393: EPS/JPEG/FPX/TIFF decoder bugs
 python-dotenv>=1.0
 clickhouse-connect>=0.7
 pytest>=8.0

@@ -20,6 +20,7 @@ from pathlib import Path
 from PIL import Image, ImageFilter, ImageOps
 
 from ..config import settings
+from .ingest import SAFE_IMAGE_FORMATS
 
 log = logging.getLogger("copilot.enhance")
 MAX_PX = 2400
@@ -40,7 +41,7 @@ def _jpeg(img: Image.Image) -> bytes:
 
 
 def _pillow(data: bytes) -> bytes:
-    img = Image.open(io.BytesIO(data)).convert("RGB")
+    img = Image.open(io.BytesIO(data), formats=SAFE_IMAGE_FORMATS).convert("RGB")
     img = ImageOps.autocontrast(img, cutoff=1)
     img = img.filter(ImageFilter.MedianFilter(3))                                  # tame noise before sharpening
     img = img.filter(ImageFilter.UnsharpMask(radius=2.5, percent=180, threshold=2))
@@ -61,7 +62,7 @@ def _gemini(data: bytes) -> bytes:
         for part in (cand.content.parts if cand.content else []) or []:
             blob = getattr(part, "inline_data", None)
             if blob is not None and blob.data:
-                return _jpeg(Image.open(io.BytesIO(blob.data)))
+                return _jpeg(Image.open(io.BytesIO(blob.data), formats=SAFE_IMAGE_FORMATS))
     raise RuntimeError(f"{settings.model_enhancer} returned no image")
 
 

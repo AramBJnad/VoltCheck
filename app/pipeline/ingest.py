@@ -12,6 +12,7 @@ from PIL import ExifTags, Image, ImageOps
 from .. import db
 
 PHOTO_TYPES = {"image/jpeg", "image/png", "image/webp"}
+SAFE_IMAGE_FORMATS = ("JPEG", "PNG", "WEBP")  # Pillow decoders allowed for untrusted bytes
 MODEL_MAX_PX = 1600     # size sent to Gemini
 STORE_MAX_PX = 2400     # size kept for the engineer
 THUMB_PX = 420
@@ -70,7 +71,7 @@ def store_photo(visit_id: str, data: bytes, filename: str, kind: str = "photo", 
     if any(u["sha256"] == digest for u in db.uploads(visit_id) if u["kind"] in ("photo", "homeowner_photo")):
         return None
     try:
-        img = Image.open(io.BytesIO(data))
+        img = Image.open(io.BytesIO(data), formats=SAFE_IMAGE_FORMATS)  # never reach EPS/FPX/TIFF decoders
         img.load()
     except Exception as exc:
         raise IngestError(f"{filename}: not a readable image (JPEG, PNG or WebP).") from exc
