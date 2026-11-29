@@ -174,6 +174,12 @@ The tests load `.env` for ClickHouse credentials, run without Gemini (`GEMINI_MO
 
 ---
 
+## Security check
+
+The repository is scanned with Aikido. The critical pillow and starlette issues are fixed; the remaining findings are high or lower.
+
+![Aikido security check](docs/aikido-security-check.png)
+
 ## Data and privacy
 
 - Uploaded photos and transcripts stay in `data/`, which git ignores; structured visit state, checklist runs, and model caches are stored in your configured ClickHouse database.
