@@ -79,6 +79,12 @@ On macOS or Linux, use `.venv/bin/python` and `cp` instead. Put your ClickHouse 
    - Edit and **approve** them, then send the **portal link** to the homeowner.
    - Their uploads and answers start a new run automatically. A request closes itself once its item is filled.
 6. **Export JSON** downloads the filled checklist. It's keyed by the template's own item and part ids.
+7. **💬 Ask** opens a side panel on any visit, past or new. Type a question or press **🎤 Speak** (transcribed by Gradium; check the text, then send).
+   - Answers come only from the stored results and link to their sources: click a chip to open the item, photo or transcript moment.
+   - Questions can also cover other visits ("which visits have an asbestos flag?").
+   - The panel is read-only: it explains the results and says where to change them.
+   - **🔊** under an answer reads it aloud (Gradium text-to-speech, in the panel's language); click again to stop. The **Read aloud** switch reads every new answer automatically and is remembered.
+   - Behind it: after every run and edit, the results are written to a search index in ClickHouse (`idx_docs`, `idx_gen`); past visits are indexed on start-up. Gemini (`MODEL_CHAT`) answers with read-only lookups in that index, at most 6 per question.
 
 You can add more photos or transcripts to a visit at any time ("Add photos" / "Add transcript"). Only the new material is sent to Gemini; everything else comes from the ClickHouse cache.
 
@@ -94,6 +100,12 @@ You can add more photos or transcripts to a visit at any time ("Add photos" / "A
 | `PHOTO_ENHANCER` | `gemini` | Blurry photos are flagged and an enhanced copy is read again. `gemini` = AI restoration (falls back to `pillow`), `pillow` = sharpening in code, `off` = flag only |
 | `MODEL_ENHANCER` | `gemini-3-pro-image` | Image model used by `PHOTO_ENHANCER=gemini` |
 | `MODEL_VOICE` | `gemini-3.5-transcribe` | Turns a voice memo into a transcript with speakers and timestamps (verbatim mode, up to 30 minutes per file) |
+| `MODEL_CHAT` | `gemini-3.8-flash` | The "Ask" side panel: answers questions about the results with read-only tools over the ClickHouse search index |
+| `GRADIUM_API_KEY` | – | Gradium key for spoken questions in the "Ask" panel (optional: without it the panel is typed only) |
+| `GRADIUM_LANGUAGE` | `en` | Language of spoken questions: `en`, `de`, `fr`, `es`, `pt` |
+| `GRADIUM_URL` | `https://api.gradium.ai/api/speech/asr` | Gradium speech-to-text endpoint (`eu.api.gradium.ai` for EU-only processing) |
+| `GRADIUM_TTS_URL` | `https://api.gradium.ai/api/speech/tts` | Gradium text-to-speech endpoint for reading answers aloud |
+| `GRADIUM_VOICE` | – | Voice id for reading aloud; empty = a voice matching the panel's language |
 | `MODEL_TRANSCRIPT` | `gemini-4-argon` | Reads the transcript: speakers, scope, facts, announced photos |
 | `MODEL_FILL` | `gemini-4-argon` | Maps the evidence onto each segment's items |
 | `MODEL_COMPILER` | `gemini-4-carbon` | Once per template: groups duplicate questions, decides who can answer what |

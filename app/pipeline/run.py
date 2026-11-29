@@ -16,7 +16,7 @@ from ..checklist.compile import compile_checklist
 from ..checklist.engine import evaluate
 from ..checklist.model import Checklist
 from ..config import settings
-from . import canonical, fill, flags, photos, requests, transcript
+from . import canonical, fill, flags, index, photos, requests, transcript
 from .ingest import load_transcript
 
 log = logging.getLogger("copilot.run")
@@ -164,6 +164,7 @@ def _run(visit_id: str) -> None:
         output = {"raw": raw, "meta": meta}
         output["final"] = _final(visit, cl, compiled, raw, word=True)
         db.update_run(run_id, state="done", stage="Done", progress=1.0, finished_at=time.time(), output=output)
+        index.index_visit(visit_id)  # S9: search index for the chat panel (never raises)
     except Exception as exc:
         log.error("run %s failed: %s", visit_id, traceback.format_exc())
         db.update_run(run_id, state="error", stage="Failed", error=str(exc), finished_at=time.time())
@@ -191,4 +192,5 @@ def finalize(visit_id: str) -> dict | None:
     out = run["output"]
     out["final"] = _final(visit, cl, compiled, out["raw"], word=False)
     db.update_run(run["id"], output=out)
+    index.index_visit(visit_id)
     return out

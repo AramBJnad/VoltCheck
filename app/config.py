@@ -50,6 +50,12 @@ class Settings:
     model_fallback: str
     model_enhancer: str
     model_voice: str
+    model_chat: str
+    gradium_api_key: str
+    gradium_url: str
+    gradium_language: str
+    gradium_tts_url: str
+    gradium_voice: str
     photo_enhancer: str
     second_look: bool
     max_parallel: int
@@ -96,6 +102,12 @@ def load() -> Settings:
         model_fallback=_clean("MODEL_FALLBACK", "gemini-3.8-flash"),
         model_enhancer=_clean("MODEL_ENHANCER", "gemini-3-pro-image"),
         model_voice=_clean("MODEL_VOICE", "gemini-3.5-transcribe"),
+        model_chat=_clean("MODEL_CHAT", "gemini-3.8-flash"),
+        gradium_api_key=os.getenv("GRADIUM_API_KEY", "").strip(),
+        gradium_url=_clean("GRADIUM_URL", "https://api.gradium.ai/api/speech/asr"),
+        gradium_language=_clean("GRADIUM_LANGUAGE", "en").lower(),
+        gradium_tts_url=_clean("GRADIUM_TTS_URL", "https://api.gradium.ai/api/speech/tts"),
+        gradium_voice=_clean("GRADIUM_VOICE", ""),
         photo_enhancer=(_clean("PHOTO_ENHANCER", "gemini").lower() or "gemini"),
         second_look=_bool("SECOND_LOOK", True),
         max_parallel=max(1, _int("MAX_PARALLEL_CALLS", 4)),

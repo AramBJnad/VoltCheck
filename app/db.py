@@ -23,6 +23,9 @@ TABLES: tuple[str, ...] = (
     "signatures",
     "requests",
     "llm_cache",
+    "idx_docs",
+    "idx_gen",
+    "chat_messages",
 )
 
 _IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -220,6 +223,42 @@ def _schema_ddls() -> list[str]:
             `version` UInt64
         ) ENGINE = ReplacingMergeTree(`version`)
         ORDER BY `key`
+        """,
+        # Search index for the chat panel: flat rows per visit, one "generation" per (re)index.
+        # Searches read only the latest generation of each visit, so nothing is ever updated in place.
+        f"""
+        CREATE TABLE IF NOT EXISTS {_qtable('idx_docs')} (
+            `visit_id` String,
+            `gen` UInt64,
+            `kind` LowCardinality(String),
+            `ref_id` String,
+            `title` String,
+            `status` String,
+            `text` String,
+            `time_s` Nullable(Float64),
+            `extra` String
+        ) ENGINE = MergeTree()
+        ORDER BY (`visit_id`, `gen`, `kind`, `ref_id`)
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS {_qtable('idx_gen')} (
+            `visit_id` String,
+            `gen` UInt64,
+            `run_id` Int64,
+            `at` Float64
+        ) ENGINE = MergeTree()
+        ORDER BY (`visit_id`, `gen`)
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS {_qtable('chat_messages')} (
+            `id` String,
+            `visit_id` String,
+            `role` LowCardinality(String),
+            `text` String,
+            `sources` String,
+            `at` Float64
+        ) ENGINE = MergeTree()
+        ORDER BY (`visit_id`, `at`, `id`)
         """,
     ]
 
@@ -635,3 +674,109 @@ def cache_put(key: str, value: Any, stage: str, model: str) -> None:
         [[key, json.dumps(value), stage, model, time.time(), _next_version()]],
         ["key", "value", "stage", "model", "created_at", "version"],
     )
+
+
+# --- search index (chat panel) --------------------------------------------------------------
+_DOC_COLS = ["visit_id", "gen", "kind", "ref_id", "title", "status", "text", "time_s", "extra"]
+
+
+def _latest() -> str:
+    """SQL condition: only the newest index generation of every visit."""
+    return f"(`visit_id`, `gen`) IN (SELECT `visit_id`, max(`gen`) FROM {_qtable('idx_gen')} GROUP BY `visit_id`)"
+
+
+def index_write(visit_id: str, run_id: int, docs: list[dict]) -> int:
+    """Write a new generation of index rows for a visit; older generations are ignored from now on."""
+    gen = _next_version()
+    rows = [[visit_id, gen, d["kind"], d["ref_id"], d.get("title", ""), d.get("status", ""), d.get("text", ""),
+             d.get("time_s"), json.dumps(d.get("extra") or {}, ensure_ascii=False)] for d in docs]
+    if rows:
+        _insert("idx_docs", rows, _DOC_COLS)
+    _insert("idx_gen", [[visit_id, gen, int(run_id), time.time()]], ["visit_id", "gen", "run_id", "at"])  # last: makes it live
+    return gen
+
+
+def index_visit_runs() -> dict[str, int]:
+    """{visit_id: run_id of its newest index generation}."""
+    return {r["visit_id"]: int(r["run_id"]) for r in _rows(
+        f"SELECT `visit_id`, argMax(`run_id`, `gen`) AS `run_id` FROM {_qtable('idx_gen')} GROUP BY `visit_id`")}
+
+
+def _doc(r: dict) -> dict:
+    r["extra"] = json.loads(r.get("extra") or "{}")
+    return r
+
+
+def index_search(words: list[str], visit_id: Optional[str] = None, kinds: Optional[list[str]] = None,
+                 statuses: Optional[list[str]] = None, limit: int = 20) -> list[dict]:
+    """Rows of the latest generation, ranked by how many of `words` they contain (all rows if no words)."""
+    where = [_latest()]
+    params: dict[str, Any] = {"limit": max(1, min(int(limit), 100))}
+    if visit_id:
+        where.append("`visit_id` = {visit_id:String}")
+        params["visit_id"] = visit_id
+    if kinds:
+        where.append("has({kinds:Array(String)}, `kind`)")
+        params["kinds"] = list(kinds)
+    if statuses:
+        where.append("has({statuses:Array(String)}, `status`)")
+        params["statuses"] = list(statuses)
+    words = [w for w in (words or []) if w.strip()][:12]
+    score = "0"
+    if words:
+        params["words"] = [w.strip() for w in words]
+        hay = "concat(`title`, ' ', `status`, ' ', `text`)"
+        score = f"arraySum(arrayMap(w -> positionCaseInsensitiveUTF8({hay}, w) > 0, {{words:Array(String)}}))"
+        where.append(f"{score} > 0")
+    return [_doc(r) for r in _rows(
+        f"SELECT `visit_id`, `kind`, `ref_id`, `title`, `status`, `text`, `time_s`, `extra`, {score} AS `score` "
+        f"FROM {_qtable('idx_docs')} WHERE {' AND '.join(where)} "
+        f"ORDER BY `score` DESC, `visit_id`, `kind`, `time_s`, `ref_id` LIMIT {{limit:UInt32}}", params)]
+
+
+def index_get(visit_id: str, ref_id: str) -> list[dict]:
+    return [_doc(r) for r in _rows(
+        f"SELECT `visit_id`, `kind`, `ref_id`, `title`, `status`, `text`, `time_s`, `extra` FROM {_qtable('idx_docs')} "
+        f"WHERE {_latest()} AND `visit_id` = {{visit_id:String}} AND `ref_id` = {{ref_id:String}} LIMIT 5",
+        {"visit_id": visit_id, "ref_id": ref_id})]
+
+
+def index_transcript(visit_id: str, source_id: str, segment: int, radius: int = 4) -> list[dict]:
+    lo, hi = max(0, int(segment) - radius), int(segment) + radius
+    return [_doc(r) for r in _rows(
+        f"SELECT `visit_id`, `kind`, `ref_id`, `title`, `status`, `text`, `time_s`, `extra` FROM {_qtable('idx_docs')} "
+        f"WHERE {_latest()} AND `visit_id` = {{visit_id:String}} AND `kind` = 'transcript' "
+        f"AND JSONExtractString(`extra`, 'sourceId') = {{source_id:String}} "
+        f"AND JSONExtractInt(`extra`, 'segment') BETWEEN {{lo:Int64}} AND {{hi:Int64}} ORDER BY `time_s`",
+        {"visit_id": visit_id, "source_id": source_id, "lo": lo, "hi": hi})]
+
+
+# --- chat messages ---------------------------------------------------------------------------
+def chat_add(visit_id: str, role: str, text: str, sources: Optional[list] = None) -> dict:
+    msg = {"id": new_id(), "visit_id": visit_id, "role": role, "text": text, "sources": sources or [], "at": time.time()}
+    _insert("chat_messages", [[msg["id"], visit_id, role, text, json.dumps(msg["sources"], ensure_ascii=False), msg["at"]]],
+            ["id", "visit_id", "role", "text", "sources", "at"])
+    return msg
+
+
+def chat_history(visit_id: str, limit: int = 50) -> list[dict]:
+    rows = _rows(
+        f"SELECT `id`, `role`, `text`, `sources`, `at` FROM {_qtable('chat_messages')} "
+        f"WHERE `visit_id` = {{visit_id:String}} ORDER BY `at` DESC LIMIT {{limit:UInt32}}",
+        {"visit_id": visit_id, "limit": int(limit)})
+    for r in rows:
+        r["sources"] = json.loads(r["sources"] or "[]")
+    return list(reversed(rows))
+
+
+def chat_get(visit_id: str, message_id: str) -> Optional[dict]:
+    rows = _rows(
+        f"SELECT `id`, `role`, `text`, `at` FROM {_qtable('chat_messages')} "
+        f"WHERE `visit_id` = {{visit_id:String}} AND `id` = {{id:String}} LIMIT 1",
+        {"visit_id": visit_id, "id": message_id})
+    return rows[0] if rows else None
+
+
+def chat_clear(visit_id: str) -> None:
+    _client().command(f"DELETE FROM {_qtable('chat_messages')} WHERE `visit_id` = {{visit_id:String}}",
+                      parameters={"visit_id": visit_id})

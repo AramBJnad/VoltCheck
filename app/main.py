@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
@@ -15,6 +17,9 @@ from . import db
 from .checklist.compile import compile_checklist
 from .checklist.model import CHECKLIST_PARENT_TYPES, Checklist, parse_checklist
 from .config import EXAMPLE_TEMPLATE, settings
+from .pipeline import chat as chat_agent
+from .pipeline import gradium
+from .pipeline import index as search_index
 from .pipeline import run as runner
 from .pipeline.enhance import enhanced_path
 from .pipeline.ingest import IngestError, store_photo, store_transcript, store_voice_memo
@@ -22,12 +27,25 @@ from .pipeline.voice import ACCEPT as VOICE_ACCEPT, VoiceError, mime_for
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 STATIC = Path(__file__).parent / "static"
-app = FastAPI(title="VoltCheck")
+
+
+@asynccontextmanager
+async def _lifespan(_app):
+    # Past visits get a search index for the chat panel, without blocking start-up.
+    threading.Thread(target=search_index.backfill, daemon=True, name="index-backfill").start()
+    yield
+
+
+app = FastAPI(title="VoltCheck", lifespan=_lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 def _err(status: int, *messages: str):
     raise HTTPException(status_code=status, detail=list(messages))
+
+
+def _reindex_later(visit_id: str) -> None:
+    threading.Thread(target=search_index.index_visit, args=(visit_id,), daemon=True).start()
 
 
 def _visit(visit_id: str) -> dict:
@@ -347,6 +365,7 @@ async def update_request(visit_id: str, request_id: str, request: Request):
         fields["status"] = body["status"]
     if fields:
         db.update_request(request_id, **fields)
+        _reindex_later(visit_id)
     return db.get_request(request_id)
 
 
@@ -358,7 +377,78 @@ def approve_all(visit_id: str):
         if r["status"] == "draft":
             db.update_request(r["id"], status="approved")
             n += 1
+    if n:
+        _reindex_later(visit_id)
     return {"approved": n}
+
+
+# --- chat panel -------------------------------------------------------------------------------
+@app.get("/api/visits/{visit_id}/chat")
+def chat_history(visit_id: str):
+    _visit(visit_id)
+    return {"messages": db.chat_history(visit_id, limit=100), "voice": bool(settings.gradium_api_key),
+            "languages": list(gradium.LANGUAGES), "language": settings.gradium_language}
+
+
+@app.post("/api/visits/{visit_id}/chat")
+async def chat_ask(visit_id: str, request: Request):
+    """Streams newline-delimited JSON: {"type": "status"} lines while the model looks things up, then the answer."""
+    _visit(visit_id)
+    body = await request.json()
+
+    def stream():
+        for event in chat_agent.ask(visit_id, str(body.get("question", ""))):
+            yield json.dumps(event, ensure_ascii=False, default=str) + "\n"
+
+    return StreamingResponse(stream(), media_type="application/x-ndjson")
+
+
+@app.delete("/api/visits/{visit_id}/chat")
+def chat_clear(visit_id: str):
+    _visit(visit_id)
+    db.chat_clear(visit_id)
+    return {"cleared": True}
+
+
+def _answer_parts(visit_id: str, message_id: str) -> list[str]:
+    _visit(visit_id)
+    msg = db.chat_get(visit_id, message_id)
+    if not msg or msg["role"] != "assistant":
+        _err(404, "Answer not found.")
+    parts = gradium.speech_parts(msg["text"])
+    if not parts:
+        _err(422, "There is nothing to read out.")
+    return parts
+
+
+@app.get("/api/visits/{visit_id}/chat/{message_id}/speech")
+async def chat_speech_parts(visit_id: str, message_id: str):
+    """How many sentence-sized parts an answer is read out in (the panel plays them one after another)."""
+    return {"parts": len(await run_in_threadpool(_answer_parts, visit_id, message_id))}
+
+
+@app.get("/api/visits/{visit_id}/chat/{message_id}/speech/{part}")
+async def chat_speech(visit_id: str, message_id: str, part: int, lang: str = ""):
+    """One part of an answer read out by Gradium text-to-speech (WAV). Only stored answers, not arbitrary text."""
+    parts = await run_in_threadpool(_answer_parts, visit_id, message_id)
+    if not 0 <= part < len(parts):
+        _err(404, "No such part.")
+    try:
+        audio = await run_in_threadpool(gradium.speak, parts[part], lang)
+    except gradium.SpeechError as exc:
+        _err(422, str(exc))
+    # the server keeps the audio on disk; the browser must not keep parts that a new split could change
+    return Response(content=audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/chat/transcribe")
+async def chat_transcribe(audio: UploadFile = File(...), language: str = Form("")):
+    """Voice question -> text with Gradium. The text goes back to the input box for the engineer to check."""
+    try:
+        text = await run_in_threadpool(gradium.transcribe, await audio.read(), language)
+    except gradium.SpeechError as exc:
+        _err(422, str(exc))
+    return {"text": text}
 
 
 # --- files & export -------------------------------------------------------------------------

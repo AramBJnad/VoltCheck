@@ -212,6 +212,7 @@ function renderVisit() {
         <label class="btn">Add voice memo<input type="file" id="addVoice" accept="${esc(META.voiceAccept || "audio/*")}" multiple hidden></label>
         <button class="btn" data-act="rerun">Re-run</button>
         <a class="btn" href="/api/visits/${V.id}/export">Export JSON</a>
+        <button class="btn primary" type="button" data-chat-toggle aria-expanded="false" aria-controls="chat">💬 Ask</button>
       </div>
     </div>
     <div id="runStatus"></div>
@@ -231,6 +232,7 @@ function renderVisit() {
   $("#addPhotos").addEventListener("change", (e) => uploadMore("photos", e.target.files));
   $("#addTranscripts").addEventListener("change", (e) => uploadMore("transcripts", e.target.files));
   $("#addVoice").addEventListener("change", (e) => uploadMore("voiceMemos", e.target.files));
+  if (typeof chatAfterVisitRender === "function") chatAfterVisitRender();
 }
 
 async function uploadMore(field, files) {
