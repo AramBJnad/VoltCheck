@@ -59,72 +59,159 @@ async function route() {
 }
 window.addEventListener("hashchange", route);
 
-/* ---------- visits list ---------- */
+/* ---------- icons (inline, stroke = currentColor) ---------- */
+const ICON = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+  photo: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 8"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>',
+  download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  arrow: '<path d="M7 17 17 7M8 7h9v9"/>',
+};
+const icon = (name) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name] || ""}</svg>`;
+function setNav(which) { $$("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === which)); }
+
+/* ---------- visits list (dashboard) ---------- */
+function runState(run) {
+  if (!run) return ["", "Not started"];
+  if (run.state === "done") return ["done", "Checklist ready"];
+  if (run.state === "error") return ["error", "Last run failed"];
+  return ["running", run.stage || "Working"];
+}
+
 async function viewList() {
+  setNav("list");
   const visits = await api("/api/visits");
-  $("#view").innerHTML = `
-    <div class="row"><h1 class="grow">Site visits</h1><a class="btn primary" href="#/new">New visit</a></div>
-    ${visits.length ? `<div class="visits">${visits.map((v) => `
-      <a class="card visit" href="#/visit/${v.id}">
-        <div class="row"><b class="grow">${esc(v.visitRef)}</b><span class="tag">${esc(v.checklistType)}</span></div>
-        <span class="muted">${esc(v.visitDate)}${v.homeownerName ? " · " + esc(v.homeownerName) : ""}</span>
-        <span class="muted">${v.run ? esc(v.run.state === "done" ? "Checklist ready" : v.run.state === "error" ? "Last run failed" : v.run.stage) : "Not started"}</span>
-      </a>`).join("")}</div>`
-      : `<div class="card"><p>No visits yet. Start with <a href="#/new">New visit</a>: pick the checklist type, add the meeting transcript or a voice memo, and the photos.</p></div>`}`;
+  const ready = visits.filter((v) => v.run && v.run.state === "done").length;
+  const running = visits.filter((v) => v.run && !["done", "error"].includes(v.run.state)).length;
+  const types = new Set(visits.map((v) => v.checklistType)).size;
+  $("#view").innerHTML = visits.length ? `
+    <div class="page-head"><div class="grow"><span class="eyebrow">Volt Check · Site visits</span>
+        <h1>Every site visit, <span class="gradient-text">checked</span>.</h1>
+        <p class="lead">Transcripts, voice memos and photos turned into a filled Reonic checklist, with the evidence behind every answer.</p></div>
+      <a class="btn primary" href="#/new">${icon("plus")}New visit</a></div>
+    <div class="kpis">
+      <div class="kpi"><b>${visits.length}</b><span>visits</span></div>
+      <div class="kpi"><b>${ready}</b><span>checklists ready</span></div>
+      <div class="kpi"><b>${running}</b><span>being filled now</span></div>
+      <div class="kpi"><b>${types}</b><span>checklist types</span></div>
+    </div>
+    <div class="toolbar"><label class="search">${icon("search")}<input type="search" id="visitSearch" placeholder="Search by reference, homeowner or type" aria-label="Search visits"></label></div>
+    <div class="visits" id="visitCards">${visits.map((v) => {
+      const [cls, label] = runState(v.run);
+      const hay = `${v.visitRef} ${v.homeownerName || ""} ${v.checklistType} ${v.visitDate}`.toLowerCase();
+      return `<a class="card visit" href="#/visit/${v.id}" data-hay="${esc(hay)}">
+        <div class="row"><span class="tag">${esc(v.checklistType)}</span><span class="grow"></span><span class="state ${cls}">${esc(label)}</span></div>
+        <h3>${esc(v.visitRef)}</h3>
+        <div class="meta"><span>${esc(v.visitDate)}</span>${v.homeownerName ? `<span>${esc(v.homeownerName)}</span>` : ""}</div>
+      </a>`;
+    }).join("")}</div>
+    <p class="muted" id="noMatch" hidden>No visit matches your search.</p>`
+    : `<section class="hero"><span class="eyebrow" style="color:rgba(255,255,255,.85)">Volt Check</span>
+        <h1>Fill the checklist from the site visit.</h1>
+        <p>Add the checklist type, the meeting transcript or a voice memo, and the photos. Volt Check fills the Reonic checklist and shows the evidence for every answer.</p>
+        <div><a class="btn primary" href="#/new">${icon("plus")}Start your first visit</a></div></section>`;
+  const search = $("#visitSearch");
+  if (search) search.addEventListener("input", () => {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    $$("#visitCards .visit").forEach((c) => { const on = !q || c.dataset.hay.includes(q); c.hidden = !on; shown += on; });
+    $("#noMatch").hidden = shown > 0;
+  });
 }
 
 /* ---------- new visit form ---------- */
+/* file input styled as a drop zone; shows the chosen file names */
+function dropZone({ name, accept, multiple = true, required = false, disabled = false, id = "", title, hint, ic = "upload" }) {
+  return `<label class="drop"${id ? ` id="${id}"` : ""}>
+    <input type="file" name="${name}" accept="${esc(accept)}" ${multiple ? "multiple" : ""} ${required ? "required" : ""} ${disabled ? "disabled" : ""}>
+    <span class="drop-title">${icon(ic)}${esc(title)}</span>
+    <small class="muted">${hint}</small>
+    <span class="drop-files" data-files></span></label>`;
+}
+function wireDropZones(root) {
+  $$(".drop input[type=file]", root).forEach((inp) => inp.addEventListener("change", () => {
+    const names = [...inp.files].map((f) => f.name);
+    const zone = inp.closest(".drop");
+    zone.classList.toggle("has-files", names.length > 0);
+    $("[data-files]", zone).textContent = names.length > 3 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : names.join(", ");
+  }));
+}
+
 function viewNew() {
+  setNav("new");
   const types = META.checklistTypes;
   $("#view").innerHTML = `
-    <h1>New site visit</h1>
-    <form class="card grid" id="newForm" autocomplete="off">
-      <label class="field"><span>Checklist type *</span>
-        <select name="checklistType" id="ctype" required>${types.map((t) => `<option ${t === META.exampleType ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
-        <small>One of the 9 types in checklist.types.ts.</small></label>
-      <div class="field full" id="templateBox"></div>
-      <label class="field"><span>Visit reference *</span><input name="visitRef" required placeholder="e.g. Becker, Lindenweg 4"></label>
-      <label class="field"><span>Visit date *</span><input name="visitDate" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label>
-      <label class="field"><span>Engineer name *</span><input name="engineerName" required></label>
-      <label class="field"><span>Homeowner name</span><input name="homeownerName"></label>
-      <label class="field"><span>Homeowner contact</span><input name="homeownerContact" placeholder="Phone or email, used for requests"></label>
-      <div class="field full"><span><b>Scope</b> <small class="muted">Leave all unticked to detect it from the conversation.</small></span>
-        <div class="checks">${["PV", "Heat pump", "Battery", "Wallbox"].map((s) => `<label><input type="checkbox" name="scope" value="${s}"> ${s}</label>`).join("")}</div></div>
-      <div class="field full"><span><b>Conversation *</b> <small class="muted">Choose one.</small></span>
-        <div class="checks">
-          <label><input type="radio" name="convSource" value="transcript" checked> Transcript file (JSON)</label>
-          <label><input type="radio" name="convSource" value="voice"> Voice memo (audio)</label></div>
-        <div id="convTranscript"><input type="file" name="transcripts" accept=".json,application/json" multiple required>
-          <small>Reonic transcript JSON: {"meetingName", "segments": [{"timeSeconds", "speaker", "text"}]}</small></div>
-        <div id="convVoice" hidden><input type="file" name="voiceMemos" accept="${esc(META.voiceAccept || "audio/*")}" multiple disabled>
-          <small>A recording of the conversation or your own spoken notes (m4a, mp3, wav, ogg, webm, …). It is turned into a transcript
-            with speakers and times by ${esc((META.models && META.models.voice) || "Gemini")}. Up to 30 minutes per file; transcribing takes about a minute.</small></div></div>
-      <label class="field full"><span>Photos *</span><input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required>
-        <small>Any order and quality. JPEG, PNG or WebP. Location data is removed on upload.</small></label>
-      <label class="field full"><span>Notes</span><textarea name="notes" rows="2" placeholder="Anything you noticed that is not in the transcript or photos"></textarea></label>
-      <div id="formErrors" class="full"></div>
-      <div class="full row"><button class="btn primary" type="submit" id="submitBtn">Create visit and fill the checklist</button><span class="muted" id="submitNote"></span></div>
+    <div class="page-head"><div class="grow"><span class="eyebrow">New site visit</span>
+      <h1>Create a visit</h1>
+      <p class="lead">Four steps. Volt Check reads the conversation and the photos and fills the checklist; you review and sign.</p></div></div>
+    <form class="grid" id="newForm" autocomplete="off">
+      <section class="form-section">
+        <header><span class="step">1</span><div><h2>Checklist</h2><p>Which Reonic checklist this visit fills.</p></div></header>
+        <label class="field"><span>Checklist type *</span>
+          <select name="checklistType" id="ctype" required>${types.map((t) => `<option ${t === META.exampleType ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+          <small>One of the 9 types in checklist.types.ts.</small></label>
+        <div class="field full" id="templateBox"></div>
+      </section>
+      <section class="form-section">
+        <header><span class="step">2</span><div><h2>Visit details</h2><p>Who was there and what is in scope.</p></div></header>
+        <label class="field"><span>Visit reference *</span><input name="visitRef" required placeholder="e.g. Becker, Lindenweg 4"></label>
+        <label class="field"><span>Visit date *</span><input name="visitDate" type="date" required value="${new Date().toISOString().slice(0, 10)}"></label>
+        <label class="field"><span>Engineer name *</span><input name="engineerName" required autocomplete="name"></label>
+        <label class="field"><span>Homeowner name</span><input name="homeownerName"></label>
+        <label class="field"><span>Homeowner contact</span><input name="homeownerContact" placeholder="Phone or email, used for requests"></label>
+        <div class="field full"><span>Scope <small class="muted">Leave all unticked to detect it from the conversation.</small></span>
+          <div class="checks">${["PV", "Heat pump", "Battery", "Wallbox"].map((s) => `<label><input type="checkbox" name="scope" value="${s}"> ${s}</label>`).join("")}</div></div>
+      </section>
+      <section class="form-section">
+        <header><span class="step">3</span><div><h2>Conversation</h2><p>Upload the meeting transcript, or a voice memo that Volt Check transcribes.</p></div></header>
+        <div class="field full">
+          <div class="segmented" role="radiogroup" aria-label="Conversation source">
+            <label><input type="radio" name="convSource" value="transcript" checked>${icon("doc")}Transcript</label>
+            <label><input type="radio" name="convSource" value="voice">${icon("mic")}Voice memo</label></div>
+          <div id="convTranscript">${dropZone({ name: "transcripts", accept: ".json,application/json", required: true, title: "Choose transcript file(s)", ic: "doc",
+            hint: 'Reonic transcript JSON: {"meetingName", "segments": [{"timeSeconds", "speaker", "text"}]}' })}</div>
+          <div id="convVoice" hidden>${dropZone({ name: "voiceMemos", accept: META.voiceAccept || "audio/*", disabled: true, title: "Choose voice memo(s)", ic: "mic",
+            hint: `A recording of the conversation or your own spoken notes (m4a, mp3, wav, ogg, webm, …), transcribed with speakers and times by ${esc((META.models && META.models.voice) || "Gemini")}. Up to 30 minutes per file.` })}</div>
+        </div>
+      </section>
+      <section class="form-section">
+        <header><span class="step">4</span><div><h2>Photos and notes</h2><p>Any order and quality. Location data is removed on upload.</p></div></header>
+        <div class="field full">${dropZone({ name: "photos", accept: "image/jpeg,image/png,image/webp", required: true, title: "Choose photos", ic: "photo",
+          hint: "JPEG, PNG or WebP. On a phone you can take them with the camera." })}</div>
+        <label class="field full"><span>Notes</span><textarea name="notes" rows="3" placeholder="Anything you noticed that is not in the transcript or photos"></textarea></label>
+      </section>
+      <div id="formErrors"></div>
+      <div class="submit-bar"><button class="btn primary" type="submit" id="submitBtn">Create visit and fill the checklist</button><span class="muted" id="submitNote"></span></div>
     </form>`;
   const tBox = $("#templateBox");
   const renderTemplateBox = () => {
     const t = $("#ctype").value;
     const canUseExample = t === META.exampleType;
-    tBox.innerHTML = `<span><b>Checklist template *</b></span>
-      ${canUseExample ? `<label class="checks"><label><input type="checkbox" name="useExample" id="useExample" value="true" checked> Use the example template (checklist.example.en.json, ${esc(META.exampleType)})</label></label>` : ""}
-      <input type="file" name="template" id="templateFile" accept=".json,application/json" ${canUseExample ? "hidden" : "required"}>
-      <small class="muted">${canUseExample ? "Untick to upload your own template instead." : `There is no example for ${esc(t)}. Upload a template JSON whose "type" is ${esc(t)}.`}</small>`;
+    tBox.innerHTML = `<span>Checklist template *</span>
+      ${canUseExample ? `<div class="checks"><label><input type="checkbox" name="useExample" id="useExample" value="true" checked> Use the example template (${esc(META.exampleType)})</label></div>` : ""}
+      <div id="templateDrop" ${canUseExample ? "hidden" : ""}>${dropZone({ name: "template", accept: ".json,application/json", multiple: false, required: !canUseExample, title: "Choose a template JSON", ic: "doc",
+        hint: canUseExample ? "Your own checklist template." : `There is no example for ${esc(t)}. Upload a template whose "type" is ${esc(t)}.` })}</div>
+      ${canUseExample ? `<small class="muted">Untick to upload your own template instead.</small>` : ""}`;
+    wireDropZones(tBox);
     const ue = $("#useExample");
-    if (ue) ue.addEventListener("change", () => { $("#templateFile").hidden = ue.checked; $("#templateFile").required = !ue.checked; });
+    const file = $("#templateDrop input");
+    if (ue) ue.addEventListener("change", () => { $("#templateDrop").hidden = ue.checked; file.required = !ue.checked; if (ue.checked) file.value = ""; });
   };
   $("#ctype").addEventListener("change", renderTemplateBox);
   renderTemplateBox();
+  wireDropZones($("#newForm"));
   // Transcript or voice memo: only the chosen input is enabled, so only it is submitted.
   const setSource = () => {
     const voice = $('input[name="convSource"]:checked').value === "voice";
     for (const [box, on] of [["#convTranscript", !voice], ["#convVoice", voice]]) {
       const inp = $(`${box} input[type=file]`);
       $(box).hidden = !on; inp.disabled = !on; inp.required = on;
-      if (!on) inp.value = "";
+      if (!on) { inp.value = ""; inp.dispatchEvent(new Event("change")); }
     }
   };
   document.querySelectorAll('input[name="convSource"]').forEach((r) => r.addEventListener("change", setSource));
@@ -191,36 +278,39 @@ function renderStatus() {
   if (!el) return;
   const st = V.status || {};
   if (st.state === "running") {
-    el.innerHTML = `<div class="card"><div class="row"><b>Working:</b> <span>${esc(st.stage)}</span></div><div class="progress"><i style="width:${Math.round((st.progress || 0) * 100)}%"></i></div></div>`;
+    el.innerHTML = `<div class="card"><div class="row"><span class="state running">${esc(st.stage)}</span><span class="grow"></span>
+      <span class="muted mono">${Math.round((st.progress || 0) * 100)}%</span></div><div class="progress"><i style="width:${Math.round((st.progress || 0) * 100)}%"></i></div></div>`;
   } else if (st.state === "error") {
-    el.innerHTML = `<div class="banner bad" style="margin:0">The last run failed: ${esc(st.error)}. <button class="btn small" data-act="rerun">Try again</button></div>`;
+    el.innerHTML = `<div class="banner bad row" style="margin:0"><span class="grow">The last run failed: ${esc(st.error)}</span><button class="btn small" data-act="rerun">Try again</button></div>`;
   } else el.innerHTML = "";
 }
 
 function renderVisit() {
+  setNav("");
   const f = V.form, c = counts();
   const meta = V.output && V.output.meta;
   $("#view").innerHTML = `
     <div class="vhead">
-      <div class="grow"><h1>${esc(f.visitRef)}</h1>
-        <div class="muted">${esc(f.visitDate)} · ${esc(f.engineerName)}${f.homeownerName ? " · homeowner " + esc(f.homeownerName) : ""}</div>
-        <div class="row" style="margin-top:4px"><span class="tag">${esc(V.checklistType)}</span>${f.templateName ? `<span class="tag">${esc(f.templateName)}</span>` : ""}
+      <div><a class="eyebrow" href="#/" style="text-decoration:none">← All visits</a>
+        <h1 style="margin-top:6px">${esc(f.visitRef)}</h1>
+        <div class="sub">${esc(f.visitDate)} · ${esc(f.engineerName)}${f.homeownerName ? " · homeowner " + esc(f.homeownerName) : ""}</div>
+        <div class="row" style="margin-top:10px"><span class="tag">${esc(V.checklistType)}</span>${f.templateName ? `<span class="tag">${esc(f.templateName)}</span>` : ""}
           ${meta && meta.mock ? `<span class="chip s-conflict">dry run</span>` : ""}</div></div>
-      <div class="row">
-        <label class="btn">Add photos<input type="file" id="addPhotos" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
-        <label class="btn">Add transcript<input type="file" id="addTranscripts" accept=".json,application/json" multiple hidden></label>
-        <label class="btn">Add voice memo<input type="file" id="addVoice" accept="${esc(META.voiceAccept || "audio/*")}" multiple hidden></label>
-        <button class="btn" data-act="rerun">Re-run</button>
-        <a class="btn" href="/api/visits/${V.id}/export">Export JSON</a>
-        <button class="btn primary" type="button" data-chat-toggle aria-expanded="false" aria-controls="chat">💬 Ask</button>
+      <div class="vactions">
+        <button class="btn primary" type="button" data-chat-toggle aria-expanded="false" aria-controls="chat">${icon("chat")}Ask</button>
+        <label class="btn">${icon("photo")}Add photos<input type="file" id="addPhotos" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
+        <label class="btn">${icon("doc")}Add transcript<input type="file" id="addTranscripts" accept=".json,application/json" multiple hidden></label>
+        <label class="btn">${icon("mic")}Add voice memo<input type="file" id="addVoice" accept="${esc(META.voiceAccept || "audio/*")}" multiple hidden></label>
+        <button class="btn" data-act="rerun">${icon("refresh")}Re-run</button>
+        <a class="btn" href="/api/visits/${V.id}/export">${icon("download")}Export JSON</a>
       </div>
     </div>
     <div id="runStatus"></div>
     ${meta && meta.errors && meta.errors.length ? `<div class="banner warn" style="margin:0">${meta.errors.length} problem(s) in the last run. See Run details.</div>` : ""}
     ${c ? `<div class="summary">
       <div class="stat"><b>${c.ready}/${c.segs}</b><span>segments ready to sign</span></div>
-      <div class="stat"><b>${c.high}</b><span>high flags (${c.flags} total)</span></div>
-      <div class="stat"><b>${c.conflict}</b><span>conflicts</span></div>
+      <div class="stat ${c.high ? "hot" : ""}"><b>${c.high}</b><span>high flags (${c.flags} total)</span></div>
+      <div class="stat ${c.conflict ? "hot" : ""}"><b>${c.conflict}</b><span>conflicts</span></div>
       <div class="stat"><b>${c.human}</b><span>need you</span></div>
       <div class="stat"><b>${c.missing}</b><span>missing</span></div>
       <div class="stat"><b>${c.requests}</b><span>homeowner requests open</span></div></div>` : ""}
@@ -476,8 +566,9 @@ function tabRequests() {
   const reqs = V.requests || [];
   const live = reqs.filter((r) => r.status !== "dismissed");
   const label = { draft: "Draft", approved: "Sent to portal", answered: "Answered", closed: "Done", dismissed: "Dismissed" };
-  return `<div class="card"><div class="row"><b class="grow">Homeowner portal link</b>
-      <input readonly value="${esc(V.portalUrl)}" id="portalUrl" style="max-width:460px"><button class="btn small" data-copy>Copy</button></div>
+  return `<div class="card"><h3>Homeowner portal</h3>
+      <div class="portal-link"><input readonly value="${esc(V.portalUrl)}" id="portalUrl" aria-label="Homeowner portal link"><button class="btn small" data-copy>Copy link</button>
+        <a class="btn small" href="${esc(V.portalUrl)}" target="_blank" rel="noopener">${icon("arrow")}Open</a></div>
       <span class="muted">The homeowner sees only approved requests. ${V.form.homeownerContact ? "Contact: " + esc(V.form.homeownerContact) : "No contact saved."}</span>
       <div class="row"><button class="btn small primary" data-approve-all ${live.some((r) => r.status === "draft") ? "" : "disabled"}>Approve all drafts</button></div></div>
     ${live.length ? live.map((r) => {

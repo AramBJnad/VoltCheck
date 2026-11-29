@@ -13,7 +13,7 @@ function chatPanel() {
   el = document.createElement("aside");
   el.id = "chat"; el.className = "chat"; el.hidden = true; el.setAttribute("aria-label", "Ask about this visit");
   el.innerHTML = `
-    <div class="chat-head"><b class="grow">Ask about this visit</b>
+    <div class="chat-head"><b class="grow"><span class="spark" aria-hidden="true">✦</span>Ask Volt Check</b>
       <label class="switch" id="chatReadAloud" hidden title="Read every new answer aloud (Gradium)">
         <input type="checkbox" role="switch" id="chatAutoRead"><span class="track" aria-hidden="true"></span><span>Read aloud</span></label>
       <button class="btn small" type="button" data-chat-clear title="Delete this visit's chat history">Clear</button>
@@ -24,7 +24,7 @@ function chatPanel() {
       <div class="row">
         <span class="chat-voice" id="chatVoice" hidden>
           <select id="chatLang" aria-label="Spoken language"></select>
-          <button class="btn" type="button" id="chatMic" aria-pressed="false" title="Speak your question">🎤 Speak</button>
+          <button class="btn small" type="button" id="chatMic" aria-pressed="false" title="Speak your question">🎤 Speak</button>
         </span>
         <span class="muted grow" id="chatNote"></span>
         <button class="btn primary" type="submit" id="chatSend">Ask</button>
@@ -34,7 +34,10 @@ function chatPanel() {
   $("#chatForm").addEventListener("submit", (e) => { e.preventDefault(); chatSend(); });
   $("#chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); chatSend(); } });
   $("#chatMic").addEventListener("click", () => (CHAT.rec ? chatStopRec() : chatStartRec()));
-  $("#chatInput").addEventListener("input", () => { if ($("#chatNote").classList.contains("err")) chatNote(""); });
+  $("#chatInput").addEventListener("input", (e) => {
+    if ($("#chatNote").classList.contains("err")) chatNote("");
+    e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight + 2, 160) + "px";  // grow with the text
+  });
   $("#chatAutoRead").checked = CHAT.autoRead;
   $("#chatAutoRead").addEventListener("change", (e) => {
     CHAT.autoRead = e.target.checked;
@@ -72,9 +75,13 @@ async function chatLoad() {
   } catch (err) { $("#chatLog").innerHTML = `<div class="errors">${esc(err.message)}</div>`; }
 }
 
+const CHAT_SUGGESTIONS = ["What still needs my attention?", "Why is there a conflict?", "Which photos have quality problems?",
+  "Which visits have an asbestos flag?"];
+
 function chatIntro() {
-  return `<div class="chat-intro muted"><p>Ask anything about this visit's checklist, photos, transcript, flags and homeowner requests,
-    or about other visits ("which visits have an asbestos flag?").</p><p>Answers come only from the stored results and link to their sources.</p></div>`;
+  return `<div class="chat-intro"><p class="muted">Ask anything about this visit's checklist, photos, transcript, flags and homeowner requests,
+    or about other visits. Answers come only from the stored results and link to their sources.</p>
+    <div class="chat-suggest">${CHAT_SUGGESTIONS.map((q) => `<button type="button" data-chat-suggest="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`;
 }
 
 /* --- rendering ------------------------------------------------------------------------------- */
@@ -344,9 +351,10 @@ function wavFromPcm(pcm, rate) {
 
 /* --- wiring ---------------------------------------------------------------------------------- */
 document.addEventListener("click", async (e) => {
-  const t = e.target.closest("[data-chat-toggle], [data-chat-close], [data-chat-clear], [data-chat-src], [data-chat-speak]");
+  const t = e.target.closest("[data-chat-toggle], [data-chat-close], [data-chat-clear], [data-chat-src], [data-chat-speak], [data-chat-suggest]");
   if (!t) return;
   const d = t.dataset;
+  if ("chatSuggest" in d) { $("#chatInput").value = d.chatSuggest; return chatSend(); }
   if ("chatSpeak" in d) return chatSpeak(d.chatSpeak);
   if ("chatToggle" in d) { if (CHAT.open) chatStopSpeech(); return chatToggle(); }
   if ("chatClose" in d) { chatStopSpeech(); return chatToggle(false); }
