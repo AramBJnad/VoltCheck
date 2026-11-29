@@ -29,6 +29,24 @@ def _checklist(visit: dict):
     return cl, compile_checklist(cl, visit["template"])
 
 
+FORM_PRODUCTS = {"PV": "pv", "Heat pump": "heat_pump", "Battery": "battery", "Wallbox": "wallbox"}
+
+
+def products_out_of_scope(form_scope: list[str], analyses: list[dict]) -> set[str]:
+    """Products that are clearly not wanted. The engineer's scope in the form wins; otherwise the latest
+    statement in the conversation. 'deferred' (maybe later) keeps a product in scope."""
+    if form_scope:
+        listed = {FORM_PRODUCTS[s] for s in form_scope if s in FORM_PRODUCTS}
+        return set(FORM_PRODUCTS.values()) - listed
+    latest: dict[str, tuple[float, str]] = {}
+    for a in analyses:
+        for sc in a.get("scope", []):
+            t = sc["evidence"].get("timeSeconds") or 0.0
+            if sc["product"] not in latest or t >= latest[sc["product"]][0]:
+                latest[sc["product"]] = (t, sc["status"])
+    return {p for p, (_, status) in latest.items() if status == "not_wanted"}
+
+
 def _fact_list(compiled, canon: dict) -> list[dict]:
     """One entry per factKey for the prompts (question + options)."""
     seen: dict[str, dict] = {}
@@ -98,7 +116,6 @@ def _run(visit_id: str) -> None:
             photo_uploads, compiled.slots, photo_facts,
             on_progress=lambda n, tot: stage(f"Sorting photos ({n}/{tot})", 0.1 + 0.35 * n / max(tot, 1)))
         errors += [f"Photo {u['filename']}: {triage[u['id']]['error']}" for u in photo_uploads if triage.get(u["id"], {}).get("error")]
-        assignment = photos.assign_slots(photo_uploads, triage, compiled.slots)
 
         tr_uploads = [u for u in db.uploads(visit_id) if u["kind"] in ("transcript", "homeowner_answer")]
         analyses = []
@@ -108,19 +125,23 @@ def _run(visit_id: str) -> None:
                 analyses.append(transcript.analyse(u, load_transcript(u), facts, compiled.slots))
             except Exception as exc:
                 errors.append(f"Transcript {u['filename']}: {exc}")
+        # slots the consultant announced photos for break near-ties between slots of one item
+        announced = frozenset(m["slotPartId"] for a in analyses for m in a["manifest"] if m.get("slotPartId") not in (None, "none"))
+        assignment = photos.assign_slots(photo_uploads, triage, compiled.slots, announced)
 
         stage("Filling the checklist", 0.65)
         reg = fill.build_evidence(analyses, photo_uploads, triage, assignment, compiled, form.get("notes", ""))
         scope = form.get("scope") or []
         context = (
             f"Checklist type: {cl.type}. Visit date: {form.get('visitDate', '')}.\n"
-            + (f"Engineer says the visit covers: {', '.join(scope)}. Items for products not listed are not_applicable.\n"
-               if scope else "Detect from the evidence which products are in scope.\n")
+            + (f"Engineer says the visit covers: {', '.join(scope)}. Items only needed for products not listed are not_applicable.\n"
+               if scope else "Detect from the evidence which products are in scope (only not_wanted takes a product out; deferred stays in).\n")
         )
+        out_of_scope = products_out_of_scope(scope, analyses)
         s5, fill_errors = fill.fill_all(
             compiled, canon, reg, assignment, photo_uploads, context,
             on_progress=lambda n, tot: stage(f"Filling the checklist ({n}/{tot} segments)", 0.65 + 0.25 * n / max(tot, 1)),
-            triage=triage)
+            triage=triage, out_of_scope=out_of_scope)
         errors += fill_errors
         gaps = fill.manifest_gaps(analyses, assignment)
 
@@ -155,7 +176,8 @@ def _final(visit: dict, cl, compiled, raw: dict, word: bool) -> dict:
     triage = {p["id"]: p["triage"] for p in uploads}
     analyses = raw["transcripts"]
     fl = flags.build(uploads, triage, analyses, ev["items"], compiled, raw.get("gaps", []), raw["assignment"])
-    reqs = requests.sync(vid, compiled, raw["canonical"], ev["items"], word=word)
+    reqs = requests.sync(vid, compiled, raw["canonical"], ev["items"], word=word,
+                         retake=requests.bad_slots(raw["photos"], raw["assignment"]))
     return {**ev, "flags": fl, "requests": reqs}
 
 

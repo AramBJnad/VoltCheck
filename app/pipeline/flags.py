@@ -37,7 +37,13 @@ def build(photo_uploads: list[dict], triage: dict, analyses: list[dict], items: 
 
     flags = []
     for fid, level, text, cues in RULES:
-        evs = [ev for c in cues for _, ev in hits.get(c, [])]
+        evs, seen = [], set()
+        for c in sorted(cues):  # one photo or quote can carry several cues of the same rule: show it once
+            for _, ev in hits.get(c, []):
+                key = (ev.get("type"), ev.get("photoId") or ev.get("sourceId"), ev.get("segment"))
+                if key not in seen:
+                    seen.add(key)
+                    evs.append(ev)
         if evs:
             found = sorted({c for c in cues if hits.get(c)})
             flags.append({"id": fid, "level": level, "text": text, "cues": found, "itemIds": [], "evidence": evs[:8]})

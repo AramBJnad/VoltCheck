@@ -166,6 +166,7 @@ def evaluate(cl: Checklist, compiled: Compiled, results: dict, edits: dict, sign
             seg_visible = block_visible and _visible(seg.conditionalAction, items)
             required_total = required_done = 0
             blockers: list[str] = []
+            optional_open: list[str] = []
             awaiting_sig: list[str] = []
             locked = False
             for it in seg.items:
@@ -191,7 +192,7 @@ def evaluate(cl: Checklist, compiled: Compiled, results: dict, edits: dict, sign
                     res.pop("partStatus", None)
                     res.pop("slotStatus", None)
                     continue
-                item_blocked = False
+                item_blocked = item_open = False
                 for _, required, st in _task_statuses(ref, res):
                     if required:
                         required_total += 1
@@ -199,12 +200,16 @@ def evaluate(cl: Checklist, compiled: Compiled, results: dict, edits: dict, sign
                             required_done += 1
                         else:
                             item_blocked = True
+                    elif st not in DONE:
+                        item_open = True
                 if item_blocked:
                     blockers.append(it.id)
+                elif item_open:
+                    optional_open.append(it.id)
             segments_out.append({
                 "blockIndex": bi, "segmentIndex": si, "blockName": block.name, "segmentName": seg.name,
                 "visible": seg_visible, "requiredTasks": required_total, "doneTasks": required_done,
                 "readyToSign": seg_visible and not blockers, "complete": seg_visible and not blockers and not awaiting_sig,
-                "locked": locked, "blockers": blockers, "awaitingSignatures": awaiting_sig,
+                "locked": locked, "blockers": blockers, "optionalOpen": optional_open, "awaitingSignatures": awaiting_sig,
             })
     return {"items": items, "segments": segments_out, "signatures": sig_out}

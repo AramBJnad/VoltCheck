@@ -11,10 +11,27 @@ from ..config import settings
 from ..gemini.client import generate_json
 
 OPEN = ("draft", "approved")
+RETAKE = ":retake"
+# Only problems that make a photo unreadable. Glare and partial cover (e.g. a roof tile held in the hand) stay flags.
+BAD_QUALITY = {"blurry": "blurry", "tooDark": "too dark"}
 
 
-def candidates(compiled, canon: dict, items: dict) -> list[dict]:
+def bad_slots(photos: list[dict], assignment: dict) -> dict[str, list[str]]:
+    """{slotPartId: problems} for slots whose photos ALL fail a quality check that makes them hard to use."""
+    quality = {p["id"]: (p.get("triage") or {}).get("quality") or {} for p in photos}
+    out = {}
+    for pid, uids in assignment.items():
+        if not uids:
+            continue
+        probs = [{k for k in BAD_QUALITY if quality.get(u, {}).get(k)} for u in uids]
+        if all(probs):
+            out[pid] = sorted({BAD_QUALITY[k] for s in probs for k in s})
+    return out
+
+
+def candidates(compiled, canon: dict, items: dict, retake: dict | None = None) -> list[dict]:
     out = []
+    retake = retake or {}
     for ref in compiled.fillable:
         res = items.get(ref.item_id) or {}
         c = canon.get(ref.item_id, {})
@@ -25,10 +42,16 @@ def candidates(compiled, canon: dict, items: dict) -> list[dict]:
             continue
         if ref.item_type == "Image":
             for s in ref.slots:
-                if (res.get("slotStatus") or {}).get(s["id"]) == "missing":
-                    text = s["title"] + (f". {s['description']}" if s["description"] else "")
+                st = (res.get("slotStatus") or {}).get(s["id"])
+                text = s["title"] + (f". {s['description']}" if s["description"] else "")
+                if st == "missing":
                     out.append({"key": f"{ref.item_id}:{s['id']}", "item_id": ref.item_id, "part_id": s["id"],
                                 "kind": "photo", "options": [], "base": f"Please upload a photo: {text}",
+                                "context": f"{ref.title} > {s['title']}"})
+                elif st == "filled" and s["id"] in retake:
+                    out.append({"key": f"{ref.item_id}:{s['id']}{RETAKE}", "item_id": ref.item_id, "part_id": s["id"],
+                                "kind": "photo", "options": [],
+                                "base": f"Please take this photo again, the current one is {' and '.join(retake[s['id']])}: {text}",
                                 "context": f"{ref.title} > {s['title']}"})
         elif res.get("status") in ("missing", "needs_human"):
             kind = "choice" if ref.item_type in ("Radio", "Checkbox") else "text"
@@ -59,11 +82,13 @@ Keep the meaning exactly. For photos, say what must be visible. No greetings, no
         return {}
 
 
-def sync(visit_id: str, compiled, canon: dict, items: dict, word: bool = True) -> list[dict]:
-    """Create drafts for new gaps, close requests whose target is done, drop drafts that are no longer needed."""
+def sync(visit_id: str, compiled, canon: dict, items: dict, word: bool = True, retake: dict | None = None) -> list[dict]:
+    """Create drafts for new gaps, close requests whose target is done, drop drafts that are no longer needed.
+
+    `retake`: {slotPartId: problems} for filled slots whose photos are all unusable (see bad_slots)."""
     existing = db.requests(visit_id)
     by_key = {r["target_key"]: r for r in existing if r["status"] in OPEN + ("answered",)}
-    cands = candidates(compiled, canon, items)
+    cands = candidates(compiled, canon, items, retake)
     wanted = {c["key"] for c in cands}
 
     for r in existing:
@@ -73,6 +98,8 @@ def sync(visit_id: str, compiled, canon: dict, items: dict, word: bool = True) -
         done = res.get("status") in ("filled", "not_applicable")
         if r["part_id"]:
             done = (res.get("slotStatus") or {}).get(r["part_id"]) in ("filled", "not_applicable")
+        if r["target_key"].endswith(RETAKE):  # done once the slot holds a usable photo (or no longer applies)
+            done = r["target_key"] not in wanted
         if done:
             db.update_request(r["id"], status="closed")
         elif r["status"] == "draft" and r["target_key"] not in wanted:

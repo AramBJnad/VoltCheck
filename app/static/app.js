@@ -423,7 +423,9 @@ function tabChecklist() {
       const seg = out.segments.find((x) => x.blockIndex === bi && x.segmentIndex === si) || {};
       const badge = !seg.visible ? `<span class="chip s-hidden">hidden</span>` : seg.locked ? `<span class="chip s-not_applicable">🔒 signed</span>`
         : seg.complete ? `<span class="chip s-filled">complete</span>` : seg.readyToSign ? `<span class="chip s-filled">ready to sign</span>` : `<span class="chip s-missing">${seg.blockers.length} open</span>`;
-      return `<div class="segment"><div class="seg-h"><h3>${esc(s.name)}</h3><span class="muted">${seg.doneTasks ?? 0}/${seg.requiredTasks ?? 0} required tasks</span>${badge}</div>
+      const optOpen = seg.visible && !seg.locked && (seg.optionalOpen || []).length
+        ? `<span class="chip s-missing" title="Not required for signing">${seg.optionalOpen.length} optional open</span>` : "";
+      return `<div class="segment"><div class="seg-h"><h3>${esc(s.name)}</h3><span class="muted">${seg.doneTasks ?? 0}/${seg.requiredTasks ?? 0} required tasks</span>${badge}${optOpen}</div>
         ${s.items.map((raw) => {
           const it = REFS.byId[raw.id];
           if (it.type === "Title") return `<div class="titleitem">${esc(it.title)}</div>`;

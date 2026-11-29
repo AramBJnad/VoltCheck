@@ -10,7 +10,7 @@ import re
 
 from ..config import settings
 from ..gemini.client import generate_json
-from .photos import RISK_CUES
+from .photos import BUILDINGS, RISK_CUES
 
 ROLES = ["consultant", "homeowner", "other_person", "media", "unknown"]
 PRODUCTS = ["pv", "heat_pump", "battery", "wallbox"]
@@ -43,8 +43,9 @@ def schema(fact_keys: list[str], slot_ids: list[str], n_segments: int) -> dict:
                 "topic": {"type": "string"},
                 "value": {"type": "string"},
                 "kind": {"type": "string", "enum": KINDS},
+                "building": {"type": "string", "enum": BUILDINGS},
                 "segment": seg, "quote": {"type": "string"}, "confidence": {"type": "number"}},
-                "required": ["factKey", "topic", "value", "kind", "segment", "quote", "confidence"]}},
+                "required": ["factKey", "topic", "value", "kind", "building", "segment", "quote", "confidence"]}},
             "photoManifest": {"type": "array", "items": {"type": "object", "properties": {
                 "what": {"type": "string"}, "segment": seg,
                 "slotPartId": {"type": "string", "enum": slot_ids + ["none"]}}, "required": ["what", "segment", "slotPartId"]}},
@@ -78,6 +79,11 @@ Tasks:
    document (read from an invoice, bill, plate), observation (consultant describes what they see),
    self_correction (speaker corrects themselves; give the corrected value). If a fact changes during the
    conversation, return every version with its own segment. quote: copy words exactly from that segment.
+   building: outbuilding when the fact is about a garage, shed, carport or other secondary building,
+   main_building when it is about the house, else unclear. A fact about an outbuilding never gets the key of a
+   question about the house (use "other" and name it in topic).
+   Unfinished, postponed or changed work ("not mounted yet", "we do that tomorrow") goes to a question about
+   deviations or open points when there is one.
 4. photoManifest: every moment the consultant says they take a photo ("let me take a picture of ..."):
    what is photographed, the segment, and the matching upload slot partId (or "none").
 5. risks: risk cues that are said, e.g. outdoor_unit_close_to_neighbour when a measured distance to a
@@ -150,7 +156,8 @@ def analyse(upload: dict, tr: dict, facts: list[dict], slots: list[dict]) -> dic
             out["dropped"] += 1
             continue
         out["facts"].append({"factKey": f["factKey"], "topic": f.get("topic", ""), "value": f.get("value", ""),
-                             "kind": f["kind"], "confidence": max(0.0, min(1.0, float(f.get("confidence") or 0.7))),
+                             "kind": f["kind"],
+                             "building": f.get("building") if f.get("building") in BUILDINGS else "unclear", "confidence": max(0.0, min(1.0, float(f.get("confidence") or 0.7))),
                              "evidence": ev(seg, f["quote"])})
     for m in res.get("photoManifest", []):
         seg = m.get("segment", -1)

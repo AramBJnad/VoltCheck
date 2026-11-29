@@ -33,10 +33,17 @@ SYSTEM = (
 RULES = """Rules:
 - For each item give a verdict: answer (evidence answers it), no_info (nothing in the evidence),
   not_applicable (evidence shows the item does not apply, e.g. no solar thermal system so no photo of it, or the
-  product line is deferred/not wanted), needs_human (discussed but undecided, or no option fits the facts).
+  product is not wanted: scope not_wanted), needs_human (discussed but undecided, or no option fits the facts).
+- Scope: a product that is only deferred ("maybe later") is still in scope; answer its items from the evidence.
+  If the evidence directly answers an item, answer it even when its product is not wanted (e.g. the meter cabinet
+  matters for a heat pump too). Use not_applicable for a not-wanted product only when nothing answers the item.
+- Buildings: evidence marked (outbuilding) is about a garage, shed or carport, not the main building. Never use it
+  for questions about the main building (its roof, roof covering, tiles, ...) unless the item asks about outbuildings.
 - answer: list candidates. Each candidate is one possible answer with the evidence ids that support it and its basis.
   If sources disagree, give one candidate per distinct answer; do not pick a winner yourself.
-  Radio: exactly one partId per candidate. Checkbox: all partIds that apply. Freetext: a short plain answer in text.
+  Radio: exactly one partId per candidate. Checkbox: all partIds that apply.
+  Freetext: a short plain answer that summarises every relevant piece of evidence, including facts filed under
+  [other/<topic>] (e.g. work that is unfinished or postponed answers questions about deviations or open points).
   Image items: only decide not_applicable / no_info / answer; photos are assigned separately.
 - Choose options only by their partId. If the facts fit no option, use needs_human and say why in reason.
 - basis: document (read from a document or plate), measurement, photo, homeowner_answer (typed into the portal),
@@ -64,9 +71,11 @@ def build_evidence(analyses: list[dict], photo_uploads: list[dict], triage: dict
             n += 1
             e = f["evidence"]
             basis = "homeowner_answer" if f["kind"] == "homeowner_answer" else f["kind"]
+            outb = f.get("building") == "outbuilding"
             reg[f"F{n}"] = {"evidence": e, "basis": basis, "factKey": f["factKey"], "value": f["value"],
-                            "time": e["timeSeconds"], "source": a["uploadId"],
-                            "line": f"{_fmt(e['timeSeconds'])} {e['role']} ({f['kind']}) [{f['factKey']}{'/' + f['topic'] if f['factKey'] == 'other' and f['topic'] else ''}] "
+                            "time": e["timeSeconds"], "source": a["uploadId"], "outbuilding": outb,
+                            "line": f"{_fmt(e['timeSeconds'])} {e['role']} ({f['kind']}){' (outbuilding)' if outb else ''} "
+                                    f"[{f['factKey']}{'/' + f['topic'] if f['factKey'] == 'other' and f['topic'] else ''}] "
                                     f"value: {f['value']} | quote: \"{e['quote']}\""}
         for k, sc in enumerate(a["scope"], 1):
             e = sc["evidence"]
@@ -80,10 +89,12 @@ def build_evidence(analyses: list[dict], photo_uploads: list[dict], triage: dict
         q = t.get("quality", {})
         qbad = [k for k in ("blurry", "reflection", "tooDark", "obstruction") if q.get(k)]
         ev = {"type": "photo", "photoId": u["id"], "file": u["filename"], "observation": t.get("caption", "")}
+        outb = t.get("building") == "outbuilding"
+        tag = " (outbuilding)" if outb else ""
         reg[f"P{i}"] = {
             "evidence": ev, "basis": "photo", "factKey": f"photo_{t.get('category', 'other')}", "value": t.get("caption", ""),
-            "time": None, "source": u["id"],
-            "line": f"photo '{u['filename']}' ({u['kind'].replace('_', ' ')}): {t.get('category')} - {t.get('caption', '')}"
+            "time": None, "source": u["id"], "outbuilding": outb,
+            "line": f"photo '{u['filename']}'{tag} ({u['kind'].replace('_', ' ')}): {t.get('category')} - {t.get('caption', '')}"
                     f" | readings: {t.get('readings') or '-'} | quality issues: {', '.join(qbad) or 'none'}"
                     f" | risks: {', '.join(t.get('riskCues', [])) or 'none'}"
                     + (" | read from an AI-enhanced copy of a blurry photo: treat readings as unverified"
@@ -93,7 +104,8 @@ def build_evidence(analyses: list[dict], photo_uploads: list[dict], triage: dict
         for j, o in enumerate(t.get("observations", []), 1):
             reg[f"P{i}.{j}"] = {"evidence": {**ev, "observation": f"{o['factKey']}: {o['value']}"}, "basis": "photo",
                                 "factKey": o["factKey"], "value": o["value"], "time": None, "source": u["id"],
-                                "line": f"photo '{u['filename']}' shows [{o['factKey']}] {o['value']} (confidence {o['confidence']:.2f})"}
+                                "outbuilding": outb,
+                                "line": f"photo '{u['filename']}'{tag} shows [{o['factKey']}] {o['value']} (confidence {o['confidence']:.2f})"}
     if notes.strip():
         reg["N1"] = {"evidence": {"type": "engineer", "userName": "", "at": "", "note": notes.strip()},
                      "basis": "engineer_note", "factKey": "other", "value": notes.strip(), "time": None, "source": "form",
@@ -205,6 +217,8 @@ def _resolve(ref: ItemRef, cands: list[dict], reg: dict) -> dict:
     return res
 
 
+ROOF_ITEM = re.compile(r"roof|tile|dach|ziegel|eindeckung", re.I)
+OUTBUILDING_ITEM = re.compile(r"garage|carport|shed|outbuilding|nebengeb|schuppen|scheune", re.I)
 QUALITY_TITLE = re.compile(r"photo quality", re.I)
 QUALITY_RULES = [  # checkbox wording -> the S2 quality flag that must be false on every assigned photo
     (re.compile(r"reflection|glare", re.I), "reflection"),
@@ -248,7 +262,8 @@ def _quality_result(ref: ItemRef, assignment: dict, quality: dict, photo_ev: dic
 
 
 def fill_segment(refs: list[ItemRef], canon: dict, reg: dict, assignment: dict, photo_index: dict,
-                 photo_ev: dict, context: str, quality: Optional[dict] = None) -> dict:
+                 photo_ev: dict, context: str, quality: Optional[dict] = None,
+                 out_of_scope: frozenset = frozenset()) -> dict:
     fill_refs = [r for r in refs if r.item_type in ("Radio", "Checkbox", "Freetext", "Image")]
     if not fill_refs:
         return {}
@@ -298,6 +313,16 @@ Evidence:
 
         if ref.item_type == "Image":
             slots = {s["id"]: list(assignment.get(s["id"], [])) for s in ref.slots}
+            prods = canon.get(ref.item_id, {}).get("products") or ["general"]
+            if out_of_scope and "general" not in prods and set(prods) <= out_of_scope:
+                # only needed for products the homeowner does not want: matching photos are not used here
+                unused = sorted({photo_index.get(u, u) for uids in slots.values() for u in uids})
+                res_item.update(status="not_applicable", confidence=0.8, value={"slots": {k: [] for k in slots}},
+                                slotStatus={k: "not_applicable" for k in slots},
+                                note=f"Only needed for {', '.join(p.replace('_', ' ') for p in prods)}, which is not wanted."
+                                     + (f" Matching photos not used here: {', '.join(unused)}." if unused else ""))
+                out[ref.item_id] = res_item
+                continue
             res_item["value"] = {"slots": slots}
             res_item["evidence"] = [photo_ev[u] for uids in slots.values() for u in uids if u in photo_ev]
             if any(slots.values()):
@@ -318,9 +343,13 @@ Evidence:
             out[ref.item_id] = res_item
             continue
 
+        # Roof questions are about the main building: a garage or shed roof never answers them.
+        roof_item = ROOF_ITEM.search(f"{ref.title} {ref.description}") and not OUTBUILDING_ITEM.search(f"{ref.title} {ref.description}")
         cands = []
         for c in row.get("candidates", []):
             evs = valid_ev(c.get("evidenceIds"))
+            if roof_item:
+                evs = [e for e in evs if not reg[e].get("outbuilding")]
             if not evs:
                 continue
             pids = [p for p in (c.get("partIds") or []) if p in opt_ids]
@@ -354,7 +383,8 @@ Evidence:
 
 
 def fill_all(compiled: Compiled, canon: dict, reg: dict, assignment: dict, photo_uploads: list[dict],
-             context: str, on_progress=None, triage: Optional[dict] = None) -> tuple[dict, list[str]]:
+             context: str, on_progress=None, triage: Optional[dict] = None,
+             out_of_scope: Optional[set] = None) -> tuple[dict, list[str]]:
     photo_index = {u["id"]: f"P{i}" for i, u in enumerate(photo_uploads, 1)}
     photo_ev = {u["id"]: {"type": "photo", "photoId": u["id"], "file": u["filename"], "observation": "assigned to this slot"}
                 for u in photo_uploads}
@@ -366,7 +396,8 @@ def fill_all(compiled: Compiled, canon: dict, reg: dict, assignment: dict, photo
     def work(key):
         refs = compiled.segment_items(*key)
         try:
-            return key, fill_segment(refs, canon, reg, assignment, photo_index, photo_ev, context, quality), None
+            return key, fill_segment(refs, canon, reg, assignment, photo_index, photo_ev, context, quality,
+                                     frozenset(out_of_scope or ())), None
         except Exception as exc:
             return key, {}, f"{refs[0].segment_name if refs else key}: {exc}"
 

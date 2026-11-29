@@ -12,6 +12,7 @@ from ..config import settings
 from ..gemini.client import generate_json
 
 SOURCES = ["photo", "conversation", "homeowner", "planner_only"]
+PRODUCTS = ["pv", "heat_pump", "battery", "wallbox", "general"]
 SENSITIVE = re.compile(r"\b(iban|bic|bank|account holder)\b", re.I)
 
 SYSTEM = (
@@ -30,12 +31,18 @@ def _is_sensitive(ref) -> bool:
     return any(SENSITIVE.search(t or "") for t in texts)
 
 
+def _products(raw) -> list[str]:
+    """Product tags; anything unclear or mixed with 'general' counts as general (never hidden by scope)."""
+    tags = [p for p in (raw or []) if p in PRODUCTS]
+    return ["general"] if not tags or "general" in tags else sorted(set(tags))
+
+
 def _heuristic(compiled: Compiled) -> dict:
     out = {}
     for ref in compiled.fillable:
         src = ["photo", "homeowner"] if ref.item_type == "Image" else ["conversation", "homeowner"]
         out[ref.item_id] = {"factKey": _slug(ref.title), "question": ref.title, "answerableFrom": src,
-                            "sensitive": _is_sensitive(ref)}
+                            "sensitive": _is_sensitive(ref), "products": ["general"]}
     return out
 
 
@@ -62,6 +69,9 @@ For EVERY item return:
   photo (visible in a site photo), conversation (said during the visit), homeowner (the homeowner could answer
   or photograph it later), planner_only (only the installer's planner/electrician decides, e.g. grid-fee module choice).
 - sensitive: true if answering needs bank details or similar financial data.
+- products: the products this item is only needed for, any of pv, heat_pump, battery, wallbox. Use general when
+  it matters whatever is installed (meter cabinet, meter, service connection box, main fuse, house, homeowner and
+  grid-operator data). Example: scaffolding area or roof surfaces -> pv; outdoor unit location -> heat_pump.
 
 Instructions given to the consultant in the checklist:
 {notes or '- none'}
@@ -79,8 +89,9 @@ Items:
                 "question": {"type": "string"},
                 "answerableFrom": {"type": "array", "items": {"type": "string", "enum": SOURCES}},
                 "sensitive": {"type": "boolean"},
+                "products": {"type": "array", "items": {"type": "string", "enum": PRODUCTS}},
             },
-            "required": ["itemId", "factKey", "question", "answerableFrom", "sensitive"],
+            "required": ["itemId", "factKey", "question", "answerableFrom", "sensitive", "products"],
         }}},
         "required": ["items"],
     }
@@ -102,5 +113,6 @@ Items:
             "answerableFrom": src,
             # code rule wins: bank data is always sensitive, never asked or sent to a model
             "sensitive": bool(row.get("sensitive")) or fallback[iid]["sensitive"],
+            "products": _products(row.get("products")),
         }
     return out

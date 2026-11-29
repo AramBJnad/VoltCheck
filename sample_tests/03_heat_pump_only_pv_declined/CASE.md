@@ -9,7 +9,7 @@
 
 ## Expected result
 
-- Scope: PV declined (0:09). PV-only items (system size, roof photos, scaffolding photo, tile photo, the whole 'Step 1 - Grid operator registration / PV system' block) = **not applicable**.
+- Scope: PV declined (0:09). PV-only items (system size, roof photos, scaffolding photo, tile photo, the PV-only questions of the 'Step 1 - Grid operator registration / PV system' block) = **not applicable**. Photos needed whatever is installed (meter 1.8.0, service connection box) stay filled even in PV sections.
 - Meter cabinet replacement = **Not sure** (2:19) with flag **high** from the photos (`299wuk`/`a7y88l`: disc meter, no free space).
 - Main fuse is readable (`jqbxgm` '3 x 35 A', 2:30): no 'main fuse not readable' flag.
 - Distance = **< 5 m** (measured 4.20 m) and flag **high**.

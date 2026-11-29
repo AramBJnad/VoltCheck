@@ -30,6 +30,7 @@ RISK_CUES = [
     "existing_solar_thermal", "existing_wallbox", "no_hot_water_tank", "narrow_access", "water_damage",
 ]
 IMAGE_OK = {"Image", "Both", "All"}
+BUILDINGS = ["main_building", "outbuilding", "unclear"]
 
 SYSTEM = (
     "You inspect photos taken during a site visit for solar (PV), battery and heat pump installations in Germany. "
@@ -44,6 +45,7 @@ def schema(slot_ids: list[str], fact_keys: list[str]) -> dict:
         "properties": {
             "category": {"type": "string", "enum": CATEGORIES},
             "caption": {"type": "string"},
+            "building": {"type": "string", "enum": BUILDINGS},
             "slotCandidates": {"type": "array", "items": {"type": "object", "properties": {
                 "partId": {"type": "string", "enum": slot_ids + ["none"]},
                 "confidence": {"type": "number"}}, "required": ["partId", "confidence"]}},
@@ -60,7 +62,7 @@ def schema(slot_ids: list[str], fact_keys: list[str]) -> dict:
                 "required": ["factKey", "value", "confidence"]}},
             "riskCues": {"type": "array", "items": {"type": "string", "enum": RISK_CUES}},
         },
-        "required": ["category", "caption", "slotCandidates", "quality", "readings", "observations", "riskCues"],
+        "required": ["category", "caption", "building", "slotCandidates", "quality", "readings", "observations", "riskCues"],
     }
 
 
@@ -73,7 +75,8 @@ def prompt(slots: list[dict], facts: list[dict], hint: str = "") -> str:
                            for f in facts)
     return f"""Classify this site-visit photo.
 
-1. category and a one-sentence caption of what is visible.
+1. category and a one-sentence caption of what is visible. building: outbuilding when the photo shows a garage,
+   shed, carport or other secondary building (or its roof), main_building for the house itself, else unclear.
 2. slotCandidates: every upload slot below this photo fits, with confidence 0-1. Use "none" if it fits no slot.
    A photo may fit several slots.
 {slot_lines}
@@ -113,6 +116,7 @@ def _mock(filename: str, slots: list[dict], hint_part: str = "") -> dict:
         cues.append("old_meter_cabinet")
     return {
         "category": cat, "caption": f"(dry run) guessed from file name '{filename}'",
+        "building": "outbuilding" if words & {"garage", "shed", "carport"} else "unclear",
         "slotCandidates": cands[:3] or [{"partId": "none", "confidence": 0.5}],
         "quality": {"blurry": "blurry" in words or "blur" in words, "reflection": "reflection" in words or "glare" in words,
                     "tooDark": "dark" in words, "obstruction": "finger" in words or "fingers" in words, "notes": "dry run"},
@@ -122,6 +126,7 @@ def _mock(filename: str, slots: list[dict], hint_part: str = "") -> dict:
 
 def _clean(res: dict, slot_ids: set[str], fact_keys: set[str]) -> dict:
     res["category"] = res.get("category") if res.get("category") in CATEGORIES else "other"
+    res["building"] = res.get("building") if res.get("building") in BUILDINGS else "unclear"
     res["slotCandidates"] = [c for c in res.get("slotCandidates", []) if c.get("partId") in slot_ids or c.get("partId") == "none"]
     for c in res["slotCandidates"]:
         c["confidence"] = max(0.0, min(1.0, float(c.get("confidence") or 0)))
@@ -203,18 +208,36 @@ def triage_all(photo_uploads: list[dict], slots: list[dict], facts: list[dict], 
     return out
 
 
-def assign_slots(photo_uploads: list[dict], triage: dict, slots: list[dict]) -> dict:
-    """Return {partId: [uploadId, ...]} following maxAttachments and allowedAttachmentType."""
+ANNOUNCED_TIE = 0.1  # within an item, a slot the consultant announced wins if it is this close to the best
+
+
+def assign_slots(photo_uploads: list[dict], triage: dict, slots: list[dict], announced: frozenset = frozenset()) -> dict:
+    """Return {partId: [uploadId, ...]} following maxAttachments and allowedAttachmentType.
+
+    Within one item a photo goes only into its best slot, so it can't land in opposite slots of the same
+    question (e.g. 'roof to cover' and 'roof not to cover'). Near-ties go to the slot the consultant announced
+    in the transcript ("garage roof, not to cover"). A photo may still fill slots of different items."""
     by_slot: dict[str, list[tuple[float, str]]] = {s["id"]: [] for s in slots}
     allowed = {s["id"]: s["allowed"] in IMAGE_OK for s in slots}
+    item_of = {s["id"]: s["item_id"] for s in slots}
     for u in photo_uploads:
         res = triage.get(u["id"]) or {}
         cands = [c for c in res.get("slotCandidates", []) if c.get("partId") in by_slot and allowed[c["partId"]]]
         best = max([c.get("confidence", 0) for c in cands] or [0])
+        per_item: dict[str, list[dict]] = {}
         for c in cands:
             conf = c.get("confidence", 0)
             if c.get("fromRequest") or (conf >= ASSIGN_MIN and conf >= best - ASSIGN_DELTA):
-                by_slot[c["partId"]].append((conf, u["id"]))
+                per_item.setdefault(item_of[c["partId"]], []).append(c)
+        for group in per_item.values():
+            asked = [c for c in group if c.get("fromRequest")]  # the slot the homeowner was asked for always wins
+            if asked:
+                pick = asked[0]
+            else:
+                top = max(c.get("confidence", 0) for c in group)
+                close = [c for c in group if c.get("confidence", 0) >= top - ANNOUNCED_TIE]
+                pick = max(close, key=lambda c: (c["partId"] in announced, c.get("confidence", 0)))
+            by_slot[pick["partId"]].append((pick.get("confidence", 0), u["id"]))
     out = {}
     for s in slots:
         ranked = sorted(by_slot[s["id"]], key=lambda x: -x[0])[: s["max"]]
